@@ -29,10 +29,10 @@ const (
 
 // ScreenshotsResult 表示一次截图流程返回的文件列表和日志。
 type ScreenshotsResult struct {
-	Files           []string
-	Logs            string
-	LossyPNGFiles   []string
-	LossyPNGIndexes []int
+	Files             []string
+	Logs              string
+	LossyPNGFiles     []string
+	LossyPNGIndexes   []int
 }
 
 // UploadedImage 表示一次图床上传后返回的单张图片结果。
@@ -46,11 +46,12 @@ type UploadOptions = screenshotpixhost.UploadOptions
 
 // UploadResult 表示一次截图上传流程返回的直链文本和日志。
 type UploadResult struct {
-	Output          string
-	Logs            string
-	Items           []UploadedImage
-	LossyPNGFiles   []string
-	LossyPNGIndexes []int
+	Output            string
+	Logs              string
+	Items             []UploadedImage
+	LossyPNGFiles     []string
+	LossyPNGIndexes   []int
+	OversizedPNGFiles []string
 }
 
 // LogHandler 处理截图流程产生的单行实时日志。

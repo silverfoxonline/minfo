@@ -60,7 +60,7 @@ func handleScreenshotsPost(w http.ResponseWriter, r *http.Request) {
 			request.SubtitleMode,
 			request.HDRProcessor,
 			request.Count,
-			screenshot.UploadOptions{ProxyURL: request.ProxyURL},
+			screenshot.UploadOptions{ProxyURL: request.ProxyURL, PreserveOversizedPNG: request.PublishToBukeshuo},
 			logger.LogLine,
 		)
 		if err != nil {
@@ -72,6 +72,11 @@ func handleScreenshotsPost(w http.ResponseWriter, r *http.Request) {
 			})
 			return
 		}
+		originalDownloadURL, oversizedNames, err := prepareExistingScreenshotDownload(result.OversizedPNGFiles)
+		if err != nil {
+			transport.WriteError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 		transport.WriteJSON(w, http.StatusOK, transport.InfoResponse{
 			OK:              true,
 			Output:          result.Output,
@@ -80,6 +85,8 @@ func handleScreenshotsPost(w http.ResponseWriter, r *http.Request) {
 			LinkItems:       buildTransportImageLinkItems(result.Items),
 			PNGLossyFiles:   result.LossyPNGFiles,
 			PNGLossyIndexes: result.LossyPNGIndexes,
+			OversizedPNGFiles: oversizedNames,
+			OriginalDownloadURL: originalDownloadURL,
 		})
 		return
 	}

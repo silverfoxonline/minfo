@@ -24,6 +24,7 @@ type screenshotRequest struct {
 	HDRProcessor string
 	Count        int
 	ProxyURL     string
+	PublishToBukeshuo bool
 	Timestamps   []string
 }
 
@@ -67,6 +68,7 @@ func parseScreenshotFormRequest(r *http.Request) (screenshotRequest, error) {
 		HDRProcessor: options.HDRProcessor,
 		Count:        options.Count,
 		ProxyURL:     proxyURL,
+		PublishToBukeshuo: r.FormValue("publish_to_bukeshuo") == "1",
 		Timestamps:   timestamps,
 	}, nil
 }

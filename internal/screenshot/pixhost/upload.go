@@ -18,6 +18,9 @@ func UploadImagesWithOptions(ctx context.Context, files, lossyFiles []string, ma
 	batch := newUploadBatch(lossyFiles, onLog, onItem)
 	if len(images) == 0 {
 		batch.appendLog("警告: 未找到有效图片文件")
+		if options.PreserveOversizedPNG {
+			return Result{Logs: batch.logs()}, nil
+		}
 		return Result{Logs: batch.logs()}, errors.New("no uploadable screenshots were found")
 	}
 

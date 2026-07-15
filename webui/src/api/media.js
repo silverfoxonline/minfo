@@ -50,7 +50,7 @@ export async function cancelInfoJob(jobId) {
     return data;
 }
 
-export async function createScreenshotJob(path, variant, subtitleMode, hdrProcessor, count, mode, proxyURL = "", timestamps = []) {
+export async function createScreenshotJob(path, variant, subtitleMode, hdrProcessor, count, mode, proxyURL = "", timestamps = [], publishToBukeshuo = false) {
     const response = await postForm("/api/screenshot-jobs", {
         path,
         mode,
@@ -60,6 +60,7 @@ export async function createScreenshotJob(path, variant, subtitleMode, hdrProces
         count,
         proxy_url: proxyURL,
         timestamp: Array.isArray(timestamps) ? timestamps : [],
+        publish_to_bukeshuo: publishToBukeshuo ? "1" : "0",
     });
     const data = normalizeScreenshotJobPayload(await safeReadJSON(response));
     if (!response.ok || !data.ok || typeof data.jobId !== "string" || data.jobId.trim() === "") {
@@ -275,6 +276,8 @@ function normalizeScreenshotJobPayload(data = {}) {
                 .map((item) => Number.parseInt(`${item}`, 10))
                 .filter((item) => Number.isFinite(item) && item >= 0)
             : [],
+        oversizedPNGFiles: Array.isArray(data.oversized_png_files) ? data.oversized_png_files.filter((item) => typeof item === "string" && item.trim() !== "") : [],
+        originalDownloadURL: typeof data.original_download_url === "string" ? data.original_download_url : "",
     };
 }
 

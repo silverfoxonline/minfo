@@ -30,7 +30,7 @@ var screenshotJobs = struct {
 }
 
 type screenshotJob struct {
-	mu              sync.RWMutex
+	mu                 sync.RWMutex
 	id              string
 	mode            string
 	inputPath       string
@@ -38,14 +38,17 @@ type screenshotJob struct {
 	subtitleMode    string
 	hdrProcessor    string
 	count           int
-	proxyURL        string
-	timestamps      []string
+	proxyURL           string
+	publishToBukeshuo bool
+	timestamps         []string
 	status          string
 	output          string
 	downloadURL     string
 	linkItems       []transport.ImageLinkItem
 	pngLossyFiles   []string
 	pngLossyIndexes []int
+	oversizedPNGFiles   []string
+	originalDownloadURL string
 	errMessage      string
 	createdAt       time.Time
 	updatedAt       time.Time
@@ -78,6 +81,7 @@ func createScreenshotJob(request screenshotRequest) (*screenshotJob, error) {
 		hdrProcessor: request.HDRProcessor,
 		count:        request.Count,
 		proxyURL:     request.ProxyURL,
+		publishToBukeshuo: request.PublishToBukeshuo,
 		timestamps:   append([]string(nil), request.Timestamps...),
 		status:       screenshotJobStatusPending,
 		createdAt:    now,

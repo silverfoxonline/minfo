@@ -100,6 +100,20 @@
                                 :disabled="busy"
                             />
                         </div>
+                        <div class="field config-field-wide">
+                            <div class="field-label-with-help">
+                                <label class="config-checkbox-label">
+                                    <input v-model="publishToBukeshuo" type="checkbox" :disabled="busy" />
+                                    <span>发布到不可说</span>
+                                </label>
+                                <span class="field-help" tabindex="0" role="note" aria-label="查看发布到不可说说明">
+                                    <span class="field-help-trigger" aria-hidden="true">?</span>
+                                    <span class="field-help-bubble">
+                                        保持原分辨率与 RGB 24-bit PNG；先使用 oxipng 最高等级无损优化。若仍超过 Pixhost 10MB 限制，将跳过上传并询问是否下载原图。
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </Transition>
             </div>
@@ -195,6 +209,7 @@ const screenshotSubtitleMode = ref(persistedState.screenshotSubtitleMode);
 const screenshotHDRProcessor = ref(persistedState.screenshotHDRProcessor);
 const screenshotCount = ref(persistedState.screenshotCount);
 const uploadProxyURL = ref(persistedState.uploadProxyURL);
+const publishToBukeshuo = ref(persistedState.publishToBukeshuo);
 const bdinfoMode = ref(persistedState.bdinfoMode);
 const configExpanded = ref(persistedState.configExpanded);
 const torrentDialogOpen = ref(false);
@@ -210,6 +225,7 @@ const mediaActions = useMediaActions(
     screenshotHDRProcessor,
     screenshotCount,
     uploadProxyURL,
+    publishToBukeshuo,
     pathBrowser.hasInput,
 );
 
@@ -294,8 +310,8 @@ const handleTorrentSubmit = async (options) => {
 };
 
 watch(
-    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, configExpanded, bdinfoMode, torrentOptions],
-    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextConfigExpanded, nextBDInfoMode, nextTorrentOptions]) => {
+    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, configExpanded, bdinfoMode, torrentOptions],
+    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextPublishToBukeshuo, nextConfigExpanded, nextBDInfoMode, nextTorrentOptions]) => {
         saveAppState({
             path: nextPath,
             browserDir: nextBrowserDir,
@@ -304,6 +320,7 @@ watch(
             screenshotHDRProcessor: nextHDRProcessor,
             screenshotCount: nextScreenshotCount,
             uploadProxyURL: nextUploadProxyURL,
+            publishToBukeshuo: nextPublishToBukeshuo,
             configExpanded: nextConfigExpanded,
             bdinfoMode: nextBDInfoMode,
             torrentOptions: nextTorrentOptions,
@@ -475,6 +492,21 @@ watch(
     display: inline-flex;
     align-items: center;
     gap: 8px;
+}
+
+.config-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.config-checkbox-label input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
 }
 
 .field-help {
