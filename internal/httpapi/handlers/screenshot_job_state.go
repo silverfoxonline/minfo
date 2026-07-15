@@ -26,6 +26,8 @@ func (j *screenshotJob) snapshot() transport.ScreenshotJobResponse {
 		Error:           j.errMessage,
 		PNGLossyFiles:   append([]string(nil), j.pngLossyFiles...),
 		PNGLossyIndexes: append([]int(nil), j.pngLossyIndexes...),
+		OversizedPNGFiles: append([]string(nil), j.oversizedPNGFiles...),
+		OriginalDownloadURL: j.originalDownloadURL,
 	}
 	logger := j.logger
 	j.mu.RUnlock()
@@ -95,7 +97,7 @@ func (j *screenshotJob) requestCancel() {
 }
 
 // succeed 会记录后台任务成功产出的最终结果。
-func (j *screenshotJob) succeed(output, downloadURL string, linkItems []transport.ImageLinkItem, pngLossyFiles []string, pngLossyIndexes []int) {
+func (j *screenshotJob) succeed(output, downloadURL string, linkItems []transport.ImageLinkItem, pngLossyFiles []string, pngLossyIndexes []int, oversizedPNGFiles []string, originalDownloadURL string) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 
@@ -107,6 +109,8 @@ func (j *screenshotJob) succeed(output, downloadURL string, linkItems []transpor
 		j.linkItems = nil
 		j.pngLossyFiles = nil
 		j.pngLossyIndexes = nil
+		j.oversizedPNGFiles = nil
+		j.originalDownloadURL = ""
 		j.errMessage = "任务已取消。"
 		j.updatedAt = now
 		j.completedAt = now
@@ -119,6 +123,8 @@ func (j *screenshotJob) succeed(output, downloadURL string, linkItems []transpor
 	j.linkItems = append([]transport.ImageLinkItem(nil), linkItems...)
 	j.pngLossyFiles = append([]string(nil), pngLossyFiles...)
 	j.pngLossyIndexes = append([]int(nil), pngLossyIndexes...)
+	j.oversizedPNGFiles = append([]string(nil), oversizedPNGFiles...)
+	j.originalDownloadURL = originalDownloadURL
 	j.errMessage = ""
 	j.updatedAt = now
 	j.completedAt = now
@@ -137,6 +143,8 @@ func (j *screenshotJob) fail(err error) {
 		j.linkItems = nil
 		j.pngLossyFiles = nil
 		j.pngLossyIndexes = nil
+		j.oversizedPNGFiles = nil
+		j.originalDownloadURL = ""
 		j.errMessage = "任务已取消。"
 		j.updatedAt = now
 		j.completedAt = now
@@ -149,6 +157,8 @@ func (j *screenshotJob) fail(err error) {
 	j.linkItems = nil
 	j.pngLossyFiles = nil
 	j.pngLossyIndexes = nil
+	j.oversizedPNGFiles = nil
+	j.originalDownloadURL = ""
 	if err != nil {
 		j.errMessage = err.Error()
 	} else {
@@ -174,6 +184,8 @@ func (j *screenshotJob) finishCanceled() {
 	j.linkItems = nil
 	j.pngLossyFiles = nil
 	j.pngLossyIndexes = nil
+	j.oversizedPNGFiles = nil
+	j.originalDownloadURL = ""
 	j.errMessage = "任务已取消。"
 	j.updatedAt = now
 	j.completedAt = now

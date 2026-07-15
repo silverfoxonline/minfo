@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"minfo/internal/config"
@@ -64,6 +65,25 @@ func prepareScreenshotZipDownload(ctx context.Context, path, tempDir, variant, s
 		return "", logs, err
 	}
 	return "/api/screenshots?token=" + token, logs, nil
+}
+
+func prepareExistingScreenshotDownload(paths []string) (string, []string, error) {
+	if len(paths) == 0 {
+		return "", nil, nil
+	}
+	zipBytes, err := screenshotdelivery.ZipFiles(paths)
+	if err != nil {
+		return "", nil, err
+	}
+	token, err := screenshotdelivery.SavePreparedDownload(zipBytes)
+	if err != nil {
+		return "", nil, err
+	}
+	names := make([]string, 0, len(paths))
+	for _, path := range paths {
+		names = append(names, filepath.Base(path))
+	}
+	return "/api/screenshots?token=" + token, names, nil
 }
 
 // writeScreenshotZipResponse 生成截图压缩包并直接以附件形式写回响应。

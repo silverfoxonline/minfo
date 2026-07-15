@@ -43,7 +43,7 @@ func (j *screenshotJob) run() {
 
 	switch j.mode {
 	case screenshot.ModeLinks:
-		uploadOptions := screenshot.UploadOptions{ProxyURL: j.proxyURL}
+		uploadOptions := screenshot.UploadOptions{ProxyURL: j.proxyURL, PreserveOversizedPNG: j.publishToBukeshuo}
 		onItem := func(item screenshot.UploadedImage) {
 			j.appendLinkItem(buildTransportImageLinkItem(item))
 		}
@@ -79,13 +79,18 @@ func (j *screenshotJob) run() {
 			j.fail(err)
 			return
 		}
-		j.succeed(result.Output, "", buildTransportImageLinkItems(result.Items), result.LossyPNGFiles, result.LossyPNGIndexes)
+		originalDownloadURL, oversizedNames, downloadErr := prepareExistingScreenshotDownload(result.OversizedPNGFiles)
+		if downloadErr != nil {
+			j.fail(downloadErr)
+			return
+		}
+		j.succeed(result.Output, "", buildTransportImageLinkItems(result.Items), result.LossyPNGFiles, result.LossyPNGIndexes, oversizedNames, originalDownloadURL)
 	default:
 		downloadURL, _, err := prepareScreenshotZipDownload(ctx, j.inputPath, tempDir, j.variant, j.subtitleMode, j.hdrProcessor, j.count, j.logger.LogLine)
 		if err != nil {
 			j.fail(err)
 			return
 		}
-		j.succeed("", downloadURL, nil, nil, nil)
+		j.succeed("", downloadURL, nil, nil, nil, nil, "")
 	}
 }

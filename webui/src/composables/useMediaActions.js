@@ -14,7 +14,7 @@ import {
 import { clearActiveTask, loadActiveTask, saveActiveTask } from "../utils/storage";
 import { buildBBCodeText, buildCopyText, buildLinkText, copyText, extractDirectLinks, mergeOutputLinks } from "../utils/output";
 
-export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, hasInput) {
+export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, hasInput) {
     const outputText = ref("");
     const linkItems = ref([]);
     const busy = ref(false);
@@ -415,6 +415,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
                     "links",
                     uploadProxyURL.value.trim(),
                     requestedTimestamps,
+                    publishToBukeshuo.value === true,
                 );
                 applyLinkProgress(action, job.status, job.progress);
                 trackedTask = {
@@ -433,6 +434,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
             clearPersistedActiveTask();
             applyLinkResult(action, result.output || "", result, baseLinkItems, replaceItemId);
+            offerOversizedPNGDownload(result);
         } catch (err) {
             clearPersistedActiveTask();
             logTaskError(baseTask.logLabel, err);
@@ -729,6 +731,18 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
             return;
         }
         setLinkStatusText(`已移除 1 条图床链接，当前共 ${nextItems.length} 条。`);
+    };
+
+    const offerOversizedPNGDownload = (result = {}) => {
+        const files = Array.isArray(result.oversizedPNGFiles) ? result.oversizedPNGFiles : [];
+        const downloadURL = typeof result.originalDownloadURL === "string" ? result.originalDownloadURL.trim() : "";
+        if (files.length === 0 || downloadURL === "") {
+            return;
+        }
+        const names = files.join("、");
+        if (window.confirm(`${names} 经最高等级无损压缩后仍超过 Pixhost 10MB 限制，无法上传。是否下载原图？`)) {
+            startPreparedDownload(new URL(downloadURL, window.location.origin).toString());
+        }
     };
 
     void resumePersistedTask();

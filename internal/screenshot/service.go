@@ -4,6 +4,8 @@ package screenshot
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 
 	screenshotpixhost "minfo/internal/screenshot/pixhost"
@@ -66,6 +68,7 @@ func RunUploadWithLiveEvents(ctx context.Context, inputPath, outputDir, variant,
 
 // RunUploadWithLiveEventsWithOptions 会按指定上传选项执行截图加上传流程，并逐步暴露实时事件。
 func RunUploadWithLiveEventsWithOptions(ctx context.Context, inputPath, outputDir, variant, subtitleMode, hdrProcessor string, count int, options UploadOptions, onLog LogHandler, onItem UploadItemHandler) (UploadResult, error) {
+	ctx = withPreserveOversizedPNG(ctx, options.PreserveOversizedPNG)
 	screenshotResult, err := runEngineScreenshotsWithLiveLogs(ctx, inputPath, outputDir, variant, subtitleMode, hdrProcessor, count, onLog)
 	if err != nil {
 		return UploadResult{Logs: screenshotResult.Logs}, err
@@ -76,6 +79,7 @@ func RunUploadWithLiveEventsWithOptions(ctx context.Context, inputPath, outputDi
 
 // RunUploadAtTimestampsWithLiveEventsWithOptions 会按指定时间点截图并上传。
 func RunUploadAtTimestampsWithLiveEventsWithOptions(ctx context.Context, inputPath, outputDir, variant, subtitleMode, hdrProcessor string, timestamps []string, options UploadOptions, onLog LogHandler, onItem UploadItemHandler) (UploadResult, error) {
+	ctx = withPreserveOversizedPNG(ctx, options.PreserveOversizedPNG)
 	screenshotResult, err := runEngineScreenshotsAtTimestampsWithLiveLogs(ctx, inputPath, outputDir, variant, subtitleMode, hdrProcessor, timestamps, onLog)
 	if err != nil {
 		return UploadResult{Logs: screenshotResult.Logs}, err
@@ -86,6 +90,7 @@ func RunUploadAtTimestampsWithLiveEventsWithOptions(ctx context.Context, inputPa
 
 // uploadScreenshotResult 会上传截图结果，并合并截图与上传阶段日志。
 func uploadScreenshotResult(ctx context.Context, screenshotResult ScreenshotsResult, options UploadOptions, onLog LogHandler, onItem UploadItemHandler) (UploadResult, error) {
+	oversizedFiles := collectOversizedPNGFiles(screenshotResult.Files, options.PreserveOversizedPNG)
 	uploadResult, err := screenshotpixhost.UploadImagesWithOptions(ctx, screenshotResult.Files, screenshotResult.LossyPNGFiles, oversizeBytes, options, onLog, onItem)
 	logs := mergeUploadLogs(screenshotResult.Logs, uploadResult.Logs)
 	if err != nil {
@@ -94,6 +99,7 @@ func uploadScreenshotResult(ctx context.Context, screenshotResult ScreenshotsRes
 			Items:           uploadResult.Items,
 			LossyPNGFiles:   screenshotResult.LossyPNGFiles,
 			LossyPNGIndexes: uploadResult.LossyIndexes,
+			OversizedPNGFiles: oversizedFiles,
 		}, err
 	}
 	return UploadResult{
@@ -102,7 +108,25 @@ func uploadScreenshotResult(ctx context.Context, screenshotResult ScreenshotsRes
 		Items:           uploadResult.Items,
 		LossyPNGFiles:   screenshotResult.LossyPNGFiles,
 		LossyPNGIndexes: uploadResult.LossyIndexes,
+		OversizedPNGFiles: oversizedFiles,
 	}, nil
+}
+
+func collectOversizedPNGFiles(files []string, enabled bool) []string {
+	if !enabled {
+		return nil
+	}
+	result := make([]string, 0)
+	for _, path := range files {
+		if !strings.EqualFold(filepath.Ext(path), ".png") {
+			continue
+		}
+		info, err := os.Stat(path)
+		if err == nil && !info.IsDir() && info.Size() > oversizeBytes {
+			result = append(result, path)
+		}
+	}
+	return result
 }
 
 // mergeUploadLogs 会把截图阶段和上传阶段日志按原顺序拼接成最终输出。

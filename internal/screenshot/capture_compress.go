@@ -12,7 +12,7 @@ import (
 	"minfo/internal/system"
 )
 
-// compressOversizedPNGIfNeeded 会在 PNG 截图过大时依次尝试无损和有损压缩。
+// compressOversizedPNGIfNeeded 会对超大 PNG 执行最高等级无损压缩。
 func (r *screenshotRunner) compressOversizedPNGIfNeeded(path string) {
 	info, err := os.Stat(path)
 	if err != nil || info.Size() <= oversizeBytes {
@@ -34,24 +34,26 @@ func (r *screenshotRunner) compressOversizedPNGIfNeeded(path string) {
 		return
 	}
 
+	if preserveOversizedPNG(r.ctx) {
+		r.logf("[警告] %s 经最高等级无损压缩后仍为 %.2fMB，超过 Pixhost 10MB 限制，将保留 24-bit 原图并跳过上传。", filepath.Base(path), afterMB)
+		return
+	}
+
 	r.logf("[提示] %s 经 oxipng 压缩后仍为 %.2fMB，继续使用 pngquant 压缩...", filepath.Base(path), afterMB)
 	if err := r.compressPNGQuant(path); err != nil {
 		r.logf("[警告] %s pngquant 压缩失败，保留 oxipng 结果：%s", filepath.Base(path), err.Error())
 		return
 	}
 	r.logf("[警告] %s 已使用 pngquant 有损压缩。若介意画质损失，可切换 JPG 重新生成。", filepath.Base(path))
-
 	finalInfo, err := os.Stat(path)
 	if err != nil {
 		return
 	}
-
 	finalMB := float64(finalInfo.Size()) / 1024.0 / 1024.0
 	if finalInfo.Size() <= oversizeBytes {
 		r.logf("[信息] %s 经 oxipng + pngquant 压缩后大小 %.2fMB。", filepath.Base(path), finalMB)
 		return
 	}
-
 	r.logf("[警告] %s 经 oxipng + pngquant 压缩后仍为 %.2fMB，图床上传可能跳过该文件。", filepath.Base(path), finalMB)
 }
 
@@ -69,22 +71,17 @@ func (r *screenshotRunner) compressOxiPNG(path string) error {
 	return nil
 }
 
-// compressPNGQuant 会调用 pngquant 生成替换式的有损压缩 PNG。
 func (r *screenshotRunner) compressPNGQuant(path string) error {
 	if strings.TrimSpace(r.tools.PNGQuantBin) == "" {
 		return fmt.Errorf("%s not found", system.PNGQuantBinaryPath)
 	}
-
 	compressedPath := path + ".quant.png"
 	_ = os.Remove(compressedPath)
-
-	args := buildPNGQuantCompressionArgs(path, compressedPath)
-	stdout, stderr, err := system.RunCommand(r.ctx, r.tools.PNGQuantBin, args...)
+	stdout, stderr, err := system.RunCommand(r.ctx, r.tools.PNGQuantBin, buildPNGQuantCompressionArgs(path, compressedPath)...)
 	if err != nil {
 		_ = os.Remove(compressedPath)
 		return fmt.Errorf(system.BestErrorMessage(err, stderr, stdout))
 	}
-
 	if err := os.Rename(compressedPath, path); err != nil {
 		_ = os.Remove(compressedPath)
 		return err
@@ -102,17 +99,8 @@ func buildOxiPNGCompressionArgs(path string) []string {
 	}
 }
 
-// buildPNGQuantCompressionArgs 会构造 pngquant 输出到目标文件的参数列表。
 func buildPNGQuantCompressionArgs(inputPath, outputPath string) []string {
-	return []string{
-		"256",
-		"--force",
-		"--output", outputPath,
-		"--speed", "1",
-		"--strip",
-		"--",
-		inputPath,
-	}
+	return []string{"256", "--force", "--output", outputPath, "--speed", "1", "--strip", "--", inputPath}
 }
 
 // markLossyPNG 会记录当前截图已经经过有损 PNG 压缩。

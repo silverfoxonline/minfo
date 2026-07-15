@@ -30,19 +30,21 @@ type TaskProgress struct {
 
 // InfoResponse 表示信息类接口共用的 JSON 响应。
 type InfoResponse struct {
-	OK              bool            `json:"ok"`
-	Output          string          `json:"output,omitempty"`
-	Error           string          `json:"error,omitempty"`
-	Logs            string          `json:"logs,omitempty"`
-	LogEntries      []LogEntry      `json:"log_entries,omitempty"`
-	LinkItems       []ImageLinkItem `json:"link_items,omitempty"`
-	PNGLossyFiles   []string        `json:"png_lossy_files,omitempty"`
-	PNGLossyIndexes []int           `json:"png_lossy_indexes,omitempty"`
+	OK                  bool            `json:"ok"`
+	Output              string          `json:"output,omitempty"`
+	Error               string          `json:"error,omitempty"`
+	Logs                string          `json:"logs,omitempty"`
+	LogEntries          []LogEntry      `json:"log_entries,omitempty"`
+	LinkItems           []ImageLinkItem `json:"link_items,omitempty"`
+	PNGLossyFiles       []string        `json:"png_lossy_files,omitempty"`
+	PNGLossyIndexes     []int           `json:"png_lossy_indexes,omitempty"`
+	OversizedPNGFiles   []string        `json:"oversized_png_files,omitempty"`
+	OriginalDownloadURL string          `json:"original_download_url,omitempty"`
 }
 
 // ScreenshotJobResponse 表示截图后台任务的创建结果、状态查询结果和最终产出。
 type ScreenshotJobResponse struct {
-	OK              bool            `json:"ok"`
+	OK                  bool            `json:"ok"`
 	JobID           string          `json:"job_id,omitempty"`
 	Status          string          `json:"status,omitempty"`
 	Mode            string          `json:"mode,omitempty"`
@@ -55,6 +57,8 @@ type ScreenshotJobResponse struct {
 	LinkItems       []ImageLinkItem `json:"link_items,omitempty"`
 	PNGLossyFiles   []string        `json:"png_lossy_files,omitempty"`
 	PNGLossyIndexes []int           `json:"png_lossy_indexes,omitempty"`
+	OversizedPNGFiles []string      `json:"oversized_png_files,omitempty"`
+	OriginalDownloadURL string          `json:"original_download_url,omitempty"`
 }
 
 // TorrentJobResponse 表示制种后台任务的创建结果、状态查询结果和最终下载地址。
