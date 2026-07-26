@@ -50,7 +50,7 @@ export async function cancelInfoJob(jobId) {
     return data;
 }
 
-export async function createScreenshotJob(path, variant, subtitleMode, hdrProcessor, count, mode, proxyURL = "", timestamps = [], publishToBukeshuo = false) {
+export async function createScreenshotJob(path, variant, subtitleMode, hdrProcessor, count, mode, proxyURL = "", timestamps = [], publishToBukeshuo = false, imageHost = "pixhost.to", imgBBAPIKey = "") {
     const response = await postForm("/api/screenshot-jobs", {
         path,
         mode,
@@ -61,6 +61,8 @@ export async function createScreenshotJob(path, variant, subtitleMode, hdrProces
         proxy_url: proxyURL,
         timestamp: Array.isArray(timestamps) ? timestamps : [],
         publish_to_bukeshuo: publishToBukeshuo ? "1" : "0",
+        image_host: imageHost,
+        imgbb_api_key: imgBBAPIKey,
     });
     const data = normalizeScreenshotJobPayload(await safeReadJSON(response));
     if (!response.ok || !data.ok || typeof data.jobId !== "string" || data.jobId.trim() === "") {
@@ -306,6 +308,7 @@ function normalizeLinkItems(items) {
         .map((item) => ({
             url: typeof item.url === "string" ? item.url : "",
             thumbnailURL: typeof item.thumbnail_url === "string" ? item.thumbnail_url : "",
+            viewerURL: typeof item.viewer_url === "string" ? item.viewer_url : "",
             filename: typeof item.filename === "string" ? item.filename : "",
             size: normalizePositiveInteger(item.size),
             width: normalizePositiveInteger(item.width),

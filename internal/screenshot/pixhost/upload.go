@@ -5,6 +5,7 @@ package pixhost
 import (
 	"context"
 	"errors"
+	"fmt"
 )
 
 // UploadImages 会过滤可上传图片，逐个上传到 Pixhost，并返回整理后的直链文本和日志。
@@ -30,14 +31,19 @@ func UploadImagesWithOptions(ctx context.Context, files, lossyFiles []string, ma
 		batch.appendLog("代理设置无效: %s", err.Error())
 		return Result{Logs: batch.logs()}, err
 	}
-	apiURL := endpoint()
+	uploader, err := newImageUploader(ctx, client, options)
+	if err != nil {
+		batch.appendLog("图床配置无效: %s", err.Error())
+		return Result{Logs: batch.logs()}, err
+	}
+	batch.appendLog("使用图床: %s", uploader.name())
 	for _, imagePath := range images {
-		directURL, thumbnailURL, err := uploadSingleImage(ctx, client, apiURL, imagePath)
+		directURL, thumbnailURL, viewerURL, err := uploader.upload(ctx, imagePath)
 		if err != nil {
-			batch.recordFailure(imagePath, err)
+			batch.recordFailure(imagePath, fmt.Errorf("%s: %w", uploader.name(), err))
 			continue
 		}
-		batch.recordSuccess(imagePath, directURL, thumbnailURL)
+		batch.recordSuccess(imagePath, directURL, thumbnailURL, viewerURL)
 	}
 
 	return batch.finalize(len(images))

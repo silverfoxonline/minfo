@@ -1,6 +1,4 @@
-ARG BDINFO_REPO=https://github.com/mirrorb/BDInfoCLI.git
-ARG BDINFO_REF=master
-ARG BDINFO_CSPROJ=BDInfo/BDInfo.csproj
+ARG BDINFO_VERSION=v1.0.8
 ARG GO_VERSION=1.26.1
 ARG APP_VERSION=dev
 ARG ALPINE_VERSION=3.24
@@ -36,50 +34,32 @@ ENV CGO_ENABLED=0
 ENV GOPROXY=$GOPROXY
 RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -buildvcs=false -ldflags="-s -w -X minfo/internal/version.Version=${APP_VERSION}" -o /out/minfo ./cmd/minfo
 
-# 构建 BDInfo (.NET)
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:9.0-alpine AS bdinfo-build
-ARG BDINFO_REPO
-ARG BDINFO_REF
-ARG BDINFO_CSPROJ
+# 获取官方 BDInfoCLI-ng 发布包
+FROM --platform=$BUILDPLATFORM alpine:${ALPINE_VERSION} AS bdinfo-build
+ARG BDINFO_VERSION
 ARG TARGETARCH
-RUN apk add --no-cache git ca-certificates
-RUN git clone --depth 1 --branch "$BDINFO_REF" "$BDINFO_REPO" /src/bdinfo
-WORKDIR /src/bdinfo
+RUN apk add --no-cache ca-certificates wget
 RUN set -eux; \
-    # 匹配 Alpine (musl) 运行环境的 RID
     case "$TARGETARCH" in \
-        amd64) rid="linux-musl-x64" ;; \
-        arm64) rid="linux-musl-arm64" ;; \
+        amd64) \
+            asset="bdinfo-linux-x64.tar.gz"; \
+            checksum="2506edbb923f348a8da661cb43a2c9cd536a964007a62c4aabbd6404a6d8358d" \
+            ;; \
+        arm64) \
+            asset="bdinfo-linux-arm64.tar.gz"; \
+            checksum="ddc0e507d38252b1aa0e5cd79ca3d33fe8287eba6a6316475d16aabf4b639068" \
+            ;; \
         *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;; \
     esac; \
-    dotnet restore "$BDINFO_CSPROJ"; \
-    # 编译单文件版 (禁用 Trim 以防命令行反射报错)
-    dotnet publish "$BDINFO_CSPROJ" -c Release -r "$rid" --self-contained true \
-        -p:PublishSingleFile=true \
-        -p:EnableCompressionInSingleFile=true \
-        -p:DebugType=None \
-        -p:DebugSymbols=false \
-        -o /out/bdinfo; \
-    # 提取生成的二进制文件
-    exe=""; \
-    for f in /out/bdinfo/*; do \
-        [ -f "$f" ] || continue; \
-        [ -x "$f" ] || continue; \
-        case "${f##*.}" in \
-            dll|json|pdb) continue ;; \
-        esac; \
-        exe="$f"; \
-        break; \
-    done; \
-    if [ -n "$exe" ]; then \
-        if [ "$exe" != "/out/bdinfo/BDInfo" ]; then \
-            mv "$exe" /out/bdinfo/BDInfo; \
-        fi; \
-    else \
-        echo "BDInfo executable not found" >&2; exit 1; \
-    fi; \
-    chmod +x /out/bdinfo/BDInfo; \
-    find /out/bdinfo -type f \( -name '*.pdb' -o -name '*.xml' -o -name '*.dbg' \) -delete
+    url="https://github.com/Audionut/BDInfoCLI-ng/releases/download/${BDINFO_VERSION}/${asset}"; \
+    wget -O /tmp/bdinfo.tar.gz "$url"; \
+    echo "${checksum}  /tmp/bdinfo.tar.gz" | sha256sum -c -; \
+    mkdir -p /out/bdinfo; \
+    tar -xzf /tmp/bdinfo.tar.gz -C /out/bdinfo; \
+    executable="$(find /out/bdinfo -type f -name bdinfo | head -n 1)"; \
+    test -n "$executable"; \
+    mv "$executable" /out/bdinfo/BDInfo; \
+    chmod +x /out/bdinfo/BDInfo
 
 # 构建 BD 元数据 helper
 FROM alpine:${ALPINE_VERSION} AS media-helper-build
@@ -111,6 +91,9 @@ RUN set -eux; \
     printf '%s\n%s\n' "${ALPINE_REPO}/main" "${ALPINE_REPO}/community" > /etc/apk/repositories; \
     apk add --no-cache \
         ca-certificates \
+        gcompat \
+        libstdc++ \
+        zlib \
         "$FFMPEG_PKG" \
         mediainfo \
         fontconfig \

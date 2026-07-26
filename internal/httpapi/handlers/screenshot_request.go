@@ -16,16 +16,18 @@ import (
 
 // screenshotRequest 表示一次截图表单请求解析后的完整运行参数。
 type screenshotRequest struct {
-	Mode         string
-	InputPath    string
-	Cleanup      func()
-	Variant      string
-	SubtitleMode string
-	HDRProcessor string
-	Count        int
-	ProxyURL     string
+	Mode              string
+	InputPath         string
+	Cleanup           func()
+	Variant           string
+	SubtitleMode      string
+	HDRProcessor      string
+	Count             int
+	ProxyURL          string
+	ImageHost         string
+	ImgBBAPIKey       string
 	PublishToBukeshuo bool
-	Timestamps   []string
+	Timestamps        []string
 }
 
 // screenshotRunOptions 表示截图流程真正执行时需要的规格化选项。
@@ -58,19 +60,41 @@ func parseScreenshotFormRequest(r *http.Request) (screenshotRequest, error) {
 	if len(timestamps) > 0 {
 		options.Count = len(timestamps)
 	}
+	publishToBukeshuo := r.FormValue("publish_to_bukeshuo") == "1"
+	imageHost := normalizeImageHost(r.FormValue("image_host"))
+	if publishToBukeshuo && imageHost == "imgbb" {
+		imageHost = "pixhost.to"
+	}
 
 	return screenshotRequest{
-		Mode:         screenshot.NormalizeMode(r.FormValue("mode")),
-		InputPath:    inputPath,
-		Cleanup:      cleanup,
-		Variant:      options.Variant,
-		SubtitleMode: options.SubtitleMode,
-		HDRProcessor: options.HDRProcessor,
-		Count:        options.Count,
-		ProxyURL:     proxyURL,
-		PublishToBukeshuo: r.FormValue("publish_to_bukeshuo") == "1",
-		Timestamps:   timestamps,
+		Mode:              screenshot.NormalizeMode(r.FormValue("mode")),
+		InputPath:         inputPath,
+		Cleanup:           cleanup,
+		Variant:           options.Variant,
+		SubtitleMode:      options.SubtitleMode,
+		HDRProcessor:      options.HDRProcessor,
+		Count:             options.Count,
+		ProxyURL:          proxyURL,
+		ImageHost:         imageHost,
+		ImgBBAPIKey:       strings.TrimSpace(r.FormValue("imgbb_api_key")),
+		PublishToBukeshuo: publishToBukeshuo,
+		Timestamps:        timestamps,
 	}, nil
+}
+
+func normalizeImageHost(value string) string {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "", "pixhost", "pixhost.to":
+		return "pixhost.to"
+	case "pixhost_cc", "pixhost.cc":
+		return "pixhost.cc"
+	case "imgbox":
+		return "imgbox"
+	case "imgbb":
+		return "imgbb"
+	default:
+		return ""
+	}
 }
 
 // normalizeScreenshotFormOptions 会从表单请求中提取并规范化截图运行选项。

@@ -30,33 +30,35 @@ var screenshotJobs = struct {
 }
 
 type screenshotJob struct {
-	mu                 sync.RWMutex
-	id              string
-	mode            string
-	inputPath       string
-	variant         string
-	subtitleMode    string
-	hdrProcessor    string
-	count           int
-	proxyURL           string
-	publishToBukeshuo bool
-	timestamps         []string
-	status          string
-	output          string
-	downloadURL     string
-	linkItems       []transport.ImageLinkItem
-	pngLossyFiles   []string
-	pngLossyIndexes []int
+	mu                  sync.RWMutex
+	id                  string
+	mode                string
+	inputPath           string
+	variant             string
+	subtitleMode        string
+	hdrProcessor        string
+	count               int
+	proxyURL            string
+	imageHost           string
+	imgBBAPIKey         string
+	publishToBukeshuo   bool
+	timestamps          []string
+	status              string
+	output              string
+	downloadURL         string
+	linkItems           []transport.ImageLinkItem
+	pngLossyFiles       []string
+	pngLossyIndexes     []int
 	oversizedPNGFiles   []string
 	originalDownloadURL string
-	errMessage      string
-	createdAt       time.Time
-	updatedAt       time.Time
-	completedAt     time.Time
-	logger          *infoLogger
-	cleanup         func()
-	taskContext     context.Context
-	cancel          context.CancelFunc
+	errMessage          string
+	createdAt           time.Time
+	updatedAt           time.Time
+	completedAt         time.Time
+	logger              *infoLogger
+	cleanup             func()
+	taskContext         context.Context
+	cancel              context.CancelFunc
 
 	cancelRequested bool
 }
@@ -73,23 +75,25 @@ func createScreenshotJob(request screenshotRequest) (*screenshotJob, error) {
 	taskContext, cancel := context.WithCancel(context.Background())
 	now := time.Now()
 	job := &screenshotJob{
-		id:           jobID,
-		mode:         request.Mode,
-		inputPath:    request.InputPath,
-		variant:      request.Variant,
-		subtitleMode: request.SubtitleMode,
-		hdrProcessor: request.HDRProcessor,
-		count:        request.Count,
-		proxyURL:     request.ProxyURL,
+		id:                jobID,
+		mode:              request.Mode,
+		inputPath:         request.InputPath,
+		variant:           request.Variant,
+		subtitleMode:      request.SubtitleMode,
+		hdrProcessor:      request.HDRProcessor,
+		count:             request.Count,
+		proxyURL:          request.ProxyURL,
+		imageHost:         request.ImageHost,
+		imgBBAPIKey:       request.ImgBBAPIKey,
 		publishToBukeshuo: request.PublishToBukeshuo,
-		timestamps:   append([]string(nil), request.Timestamps...),
-		status:       screenshotJobStatusPending,
-		createdAt:    now,
-		updatedAt:    now,
-		logger:       newInfoLogger(),
-		cleanup:      request.Cleanup,
-		taskContext:  taskContext,
-		cancel:       cancel,
+		timestamps:        append([]string(nil), request.Timestamps...),
+		status:            screenshotJobStatusPending,
+		createdAt:         now,
+		updatedAt:         now,
+		logger:            newInfoLogger(),
+		cleanup:           request.Cleanup,
+		taskContext:       taskContext,
+		cancel:            cancel,
 	}
 
 	screenshotJobs.mu.Lock()
