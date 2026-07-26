@@ -69,6 +69,7 @@ export function normalizeOutputLinks(items) {
             id: typeof item?.id === "string" && item.id.trim() !== "" ? item.id : buildLinkId(),
             url,
             thumbnailURL: normalizeOptionalDirectLink(item?.thumbnailURL),
+            viewerURL: normalizeOptionalDirectLink(item?.viewerURL),
             filename: typeof item?.filename === "string" ? item.filename : "",
             size: normalizeLinkSize(item?.size),
             width: normalizeLinkDimension(item?.width),
@@ -102,6 +103,7 @@ export function mergeOutputLinks(existingItems, incomingLinks) {
             id: buildLinkId(),
             url,
             thumbnailURL: normalizedLink.thumbnailURL,
+            viewerURL: normalizedLink.viewerURL,
             filename: normalizedLink.filename,
             size: normalizedLink.size,
             width: normalizedLink.width,
@@ -147,6 +149,14 @@ export function buildBBCodeText(linkItems) {
         .trim();
 }
 
+export function buildThumbnailBBCodeText(linkItems) {
+    return normalizeOutputLinks(linkItems)
+        .filter((item) => item.viewerURL !== "" && item.thumbnailURL !== "")
+        .map((item) => `[url=${item.viewerURL}][img=350]${item.thumbnailURL}[/img][/url]`)
+        .join("\n")
+        .trim();
+}
+
 function normalizeDirectLink(value) {
     if (typeof value !== "string") {
         return "";
@@ -171,6 +181,7 @@ function normalizeIncomingLink(value) {
         return {
             url: normalizeDirectLink(value),
             thumbnailURL: "",
+            viewerURL: "",
             filename: "",
             size: 0,
             width: 0,
@@ -184,6 +195,7 @@ function normalizeIncomingLink(value) {
         return {
             url: "",
             thumbnailURL: "",
+            viewerURL: "",
             filename: "",
             size: 0,
             width: 0,
@@ -196,6 +208,7 @@ function normalizeIncomingLink(value) {
     return {
         url: normalizeDirectLink(value.url),
         thumbnailURL: normalizeOptionalDirectLink(value.thumbnailURL),
+        viewerURL: normalizeOptionalDirectLink(value.viewerURL),
         filename: typeof value.filename === "string" ? value.filename.trim() : "",
         size: normalizeLinkSize(value.size),
         width: normalizeLinkDimension(value.width),

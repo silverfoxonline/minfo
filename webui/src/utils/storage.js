@@ -8,6 +8,8 @@ const DEFAULT_STATE = {
     screenshotHDRProcessor: "libplacebo",
     screenshotCount: 4,
     uploadProxyURL: "",
+    imageHost: "pixhost.to",
+    imgBBAPIKey: "",
     publishToBukeshuo: false,
     configExpanded: false,
     bdinfoMode: "code",
@@ -100,6 +102,8 @@ function normalizeState(value) {
         screenshotHDRProcessor: normalizeHDRProcessor(source.screenshotHDRProcessor),
         screenshotCount: normalizeScreenshotCount(source.screenshotCount),
         uploadProxyURL: normalizeUploadProxyURL(source.uploadProxyURL),
+        imageHost: normalizeImageHost(source.imageHost),
+        imgBBAPIKey: normalizeImgBBAPIKey(source.imgBBAPIKey),
         publishToBukeshuo: source.publishToBukeshuo === true,
         configExpanded: source.configExpanded === true,
         bdinfoMode: normalizeBDInfoMode(source.bdinfoMode),
@@ -181,6 +185,14 @@ function normalizeScreenshotCount(value) {
 
 function normalizeUploadProxyURL(value) {
     return typeof value === "string" ? value.trim() : DEFAULT_STATE.uploadProxyURL;
+}
+
+function normalizeImageHost(value) {
+    return ["pixhost.to", "pixhost.cc", "imgbox", "imgbb"].includes(value) ? value : DEFAULT_STATE.imageHost;
+}
+
+function normalizeImgBBAPIKey(value) {
+    return typeof value === "string" ? value.trim() : DEFAULT_STATE.imgBBAPIKey;
 }
 
 function normalizeTorrentOptions(value) {

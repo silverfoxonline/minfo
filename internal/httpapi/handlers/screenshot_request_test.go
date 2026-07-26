@@ -2,7 +2,10 @@ package handlers
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"net/url"
+	"os"
+	"strings"
 	"testing"
 )
 
@@ -13,6 +16,30 @@ func TestNormalizeProxyURLAllowsEmptyValue(t *testing.T) {
 	}
 	if proxyURL != "" {
 		t.Fatalf("proxyURL = %q, want empty", proxyURL)
+	}
+}
+
+func TestParseScreenshotFormRequestDisallowsImgBBForBukeshuo(t *testing.T) {
+	input, err := os.CreateTemp(t.TempDir(), "video-*.mkv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	input.Close()
+	form := url.Values{
+		"path":                {input.Name()},
+		"image_host":          {"imgbb"},
+		"publish_to_bukeshuo": {"1"},
+	}
+	request := httptest.NewRequest(http.MethodPost, "/api/screenshot-jobs", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	parsed, err := parseScreenshotFormRequest(request)
+	if err != nil {
+		t.Fatalf("parseScreenshotFormRequest() error = %v", err)
+	}
+	defer parsed.Cleanup()
+	if parsed.ImageHost != "pixhost.to" {
+		t.Fatalf("ImageHost = %q, want pixhost.to", parsed.ImageHost)
 	}
 }
 

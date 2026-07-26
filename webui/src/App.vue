@@ -87,6 +87,27 @@
                             />
                         </div>
                         <div class="field config-field-wide">
+                            <label for="image-host" class="field-label-muted">图床</label>
+                            <select id="image-host" v-model="imageHost" class="config-text-input" :disabled="busy">
+                                <option value="pixhost.to">pixhost.to</option>
+                                <option value="pixhost.cc">pixhost.cc</option>
+                                <option value="imgbox">imgbox</option>
+                                <option value="imgbb" :disabled="publishToBukeshuo">imgbb</option>
+                            </select>
+                        </div>
+                        <div v-if="imageHost === 'imgbb'" class="field config-field-wide">
+                            <label for="imgbb-api-key" class="field-label-muted">ImgBB API Key</label>
+                            <input
+                                id="imgbb-api-key"
+                                v-model="imgBBAPIKey"
+                                class="config-text-input"
+                                type="password"
+                                autocomplete="off"
+                                spellcheck="false"
+                                :disabled="busy"
+                            />
+                        </div>
+                        <div class="field config-field-wide">
                             <label for="upload-proxy-url" class="field-label-muted">图床代理</label>
                             <input
                                 id="upload-proxy-url"
@@ -166,6 +187,7 @@
             :stopping-action="stoppingAction"
             :copy-links-label="copyLinksLabel"
             :copy-b-b-code-label="copyBBCodeLabel"
+            :copy-thumbnail-b-b-code-label="copyThumbnailBBCodeLabel"
             :link-status-text="linkStatusText"
             :link-items="linkItems"
             :task-progress="taskProgress"
@@ -173,6 +195,7 @@
             @stop-active="stopActiveTask"
             @copy-links="copyLinks"
             @copy-bbcode="copyBBCode"
+            @copy-thumbnail-bbcode="copyThumbnailBBCode"
             @copy-link="copyLinkItem"
             @clear="clearLinkItems"
             @remove-link="removeLink"
@@ -209,6 +232,8 @@ const screenshotSubtitleMode = ref(persistedState.screenshotSubtitleMode);
 const screenshotHDRProcessor = ref(persistedState.screenshotHDRProcessor);
 const screenshotCount = ref(persistedState.screenshotCount);
 const uploadProxyURL = ref(persistedState.uploadProxyURL);
+const imageHost = ref(persistedState.imageHost);
+const imgBBAPIKey = ref(persistedState.imgBBAPIKey);
 const publishToBukeshuo = ref(persistedState.publishToBukeshuo);
 const bdinfoMode = ref(persistedState.bdinfoMode);
 const configExpanded = ref(persistedState.configExpanded);
@@ -226,6 +251,8 @@ const mediaActions = useMediaActions(
     screenshotCount,
     uploadProxyURL,
     publishToBukeshuo,
+    imageHost,
+    imgBBAPIKey,
     pathBrowser.hasInput,
 );
 
@@ -282,6 +309,7 @@ const {
     copyOutputLabel,
     copyLinksLabel,
     copyBBCodeLabel,
+    copyThumbnailBBCodeLabel,
     statusMessage,
     showOutputPanel,
     showImageLinksPanel,
@@ -296,6 +324,7 @@ const {
     copyOutputText,
     copyLinks,
     copyBBCode,
+    copyThumbnailBBCode,
     copyLinkItem,
     removeLink,
     rerenderLossyLinkAsJPG,
@@ -309,9 +338,15 @@ const handleTorrentSubmit = async (options) => {
     }
 };
 
+watch(publishToBukeshuo, (enabled) => {
+    if (enabled && imageHost.value === "imgbb") {
+        imageHost.value = "pixhost.to";
+    }
+});
+
 watch(
-    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, configExpanded, bdinfoMode, torrentOptions],
-    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextPublishToBukeshuo, nextConfigExpanded, nextBDInfoMode, nextTorrentOptions]) => {
+    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, imageHost, imgBBAPIKey, publishToBukeshuo, configExpanded, bdinfoMode, torrentOptions],
+    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextImageHost, nextImgBBAPIKey, nextPublishToBukeshuo, nextConfigExpanded, nextBDInfoMode, nextTorrentOptions]) => {
         saveAppState({
             path: nextPath,
             browserDir: nextBrowserDir,
@@ -320,6 +355,8 @@ watch(
             screenshotHDRProcessor: nextHDRProcessor,
             screenshotCount: nextScreenshotCount,
             uploadProxyURL: nextUploadProxyURL,
+            imageHost: nextImageHost,
+            imgBBAPIKey: nextImgBBAPIKey,
             publishToBukeshuo: nextPublishToBukeshuo,
             configExpanded: nextConfigExpanded,
             bdinfoMode: nextBDInfoMode,

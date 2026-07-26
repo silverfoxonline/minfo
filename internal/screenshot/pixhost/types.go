@@ -8,6 +8,7 @@ import screenshotruntime "minfo/internal/screenshot/runtime"
 type UploadedImage struct {
 	URL          string
 	ThumbnailURL string
+	ViewerURL    string
 	Filename     string
 	Size         int64
 	Width        int
@@ -24,6 +25,8 @@ type LogHandler = screenshotruntime.LineHandler
 type UploadOptions struct {
 	ProxyURL             string
 	PreserveOversizedPNG bool
+	Host                 string
+	ImgBBAPIKey          string
 }
 
 // Result 表示一次 Pixhost 上传批次返回的直链、日志和图片结果。

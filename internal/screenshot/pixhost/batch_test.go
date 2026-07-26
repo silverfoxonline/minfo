@@ -22,13 +22,16 @@ func TestBuildUploadedImageIncludesThumbnailAndOriginalMetadata(t *testing.T) {
 		t.Fatalf("close image: %v", err)
 	}
 
-	item := buildUploadedImage(imagePath, "https://img1.pixhost.to/images/1/shot.png", "https://t1.pixhost.to/thumbs/1/shot.png")
+	item := buildUploadedImage(imagePath, "https://img1.pixhost.to/images/1/shot.png", "https://t1.pixhost.to/thumbs/1/shot.png", "https://pixhost.to/show/1/shot.png")
 
 	if item.URL != "https://img1.pixhost.to/images/1/shot.png" {
 		t.Fatalf("URL = %q", item.URL)
 	}
 	if item.ThumbnailURL != "https://t1.pixhost.to/thumbs/1/shot.png" {
 		t.Fatalf("ThumbnailURL = %q", item.ThumbnailURL)
+	}
+	if item.ViewerURL != "https://pixhost.to/show/1/shot.png" {
+		t.Fatalf("ViewerURL = %q", item.ViewerURL)
 	}
 	if item.Filename != "shot.png" {
 		t.Fatalf("Filename = %q", item.Filename)

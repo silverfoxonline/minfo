@@ -78,7 +78,7 @@ func (b *uploadBatch) recordFailure(imagePath string, err error) {
 }
 
 // recordSuccess 会记录单张图片上传成功后的直链、缩略图、元数据和实时回调。
-func (b *uploadBatch) recordSuccess(imagePath, directURL, thumbnailURL string) {
+func (b *uploadBatch) recordSuccess(imagePath, directURL, thumbnailURL, viewerURL string) {
 	if b == nil {
 		return
 	}
@@ -87,7 +87,7 @@ func (b *uploadBatch) recordSuccess(imagePath, directURL, thumbnailURL string) {
 	}
 
 	b.links = append(b.links, directURL)
-	item := buildUploadedImage(imagePath, directURL, thumbnailURL)
+	item := buildUploadedImage(imagePath, directURL, thumbnailURL, viewerURL)
 	b.items = append(b.items, item)
 	if b.onItem != nil {
 		b.onItem(item)
@@ -117,10 +117,11 @@ func (b *uploadBatch) finalize(total int) (Result, error) {
 }
 
 // buildUploadedImage 会根据本地文件、原图直链和缩略图构建一条可返回给前端的图片记录。
-func buildUploadedImage(imagePath, directURL, thumbnailURL string) UploadedImage {
+func buildUploadedImage(imagePath, directURL, thumbnailURL, viewerURL string) UploadedImage {
 	item := UploadedImage{
 		URL:          strings.TrimSpace(directURL),
 		ThumbnailURL: strings.TrimSpace(thumbnailURL),
+		ViewerURL:    strings.TrimSpace(viewerURL),
 		Filename:     filepath.Base(imagePath),
 	}
 

@@ -12,9 +12,9 @@ import {
     startPreparedDownload,
 } from "../api/media";
 import { clearActiveTask, loadActiveTask, saveActiveTask } from "../utils/storage";
-import { buildBBCodeText, buildCopyText, buildLinkText, copyText, extractDirectLinks, mergeOutputLinks } from "../utils/output";
+import { buildBBCodeText, buildCopyText, buildLinkText, buildThumbnailBBCodeText, copyText, extractDirectLinks, mergeOutputLinks } from "../utils/output";
 
-export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, hasInput) {
+export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, imageHost, imgBBAPIKey, hasInput) {
     const outputText = ref("");
     const linkItems = ref([]);
     const busy = ref(false);
@@ -28,13 +28,15 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     const copyOutputStatus = ref("");
     const copyLinksStatus = ref("");
     const copyBBCodeStatus = ref("");
+    const copyThumbnailBBCodeStatus = ref("");
     const noticeText = ref("");
     const noticeType = ref("error");
     let noticeTimer = null;
 
     const copyOutputLabel = computed(() => copyOutputStatus.value || "复制输出");
-    const copyLinksLabel = computed(() => copyLinksStatus.value || "复制链接");
-    const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制 BBCode");
+    const copyLinksLabel = computed(() => copyLinksStatus.value || "复制大图直链");
+    const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制大图直链BBCode");
+    const copyThumbnailBBCodeLabel = computed(() => copyThumbnailBBCodeStatus.value || "复制缩略图BBCode");
     const showOutputPanel = computed(() => activePanel.value === "output" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
     const showImageLinksPanel = computed(() => activePanel.value === "links" && (busy.value || linkStatusText.value !== "" || linkItems.value.length > 0));
 
@@ -416,6 +418,8 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
                     uploadProxyURL.value.trim(),
                     requestedTimestamps,
                     publishToBukeshuo.value === true,
+                    imageHost.value,
+                    imgBBAPIKey.value,
                 );
                 applyLinkProgress(action, job.status, job.progress);
                 trackedTask = {
@@ -697,6 +701,24 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         }
     };
 
+    const copyThumbnailBBCode = async () => {
+        const text = buildThumbnailBBCodeText(linkItems.value);
+        if (text.trim() === "") {
+            showNotice("没有可复制的缩略图 BBCode。");
+            return;
+        }
+
+        try {
+            await copyText(text);
+            copyThumbnailBBCodeStatus.value = "已复制";
+            setTimeout(() => {
+                copyThumbnailBBCodeStatus.value = "";
+            }, 1200);
+        } catch (err) {
+            showNotice(err?.message || "复制缩略图 BBCode 失败。");
+        }
+    };
+
     const copyLinkItem = async (url) => {
         const text = typeof url === "string" ? url.trim() : "";
         if (text === "") {
@@ -760,6 +782,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         copyOutputLabel,
         copyLinksLabel,
         copyBBCodeLabel,
+        copyThumbnailBBCodeLabel,
         statusMessage,
         showOutputPanel,
         showImageLinksPanel,
@@ -775,6 +798,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         copyOutputText,
         copyLinks,
         copyBBCode,
+        copyThumbnailBBCode,
         copyLinkItem,
         removeLink,
     };
@@ -964,6 +988,7 @@ function decorateLossyLinkItems(links, lossyIndexes = [], lossyFiles = []) {
         return {
             url: normalized.url,
             thumbnailURL: normalized.thumbnailURL,
+            viewerURL: normalized.viewerURL,
             filename,
             size: normalized.size,
             width: normalized.width,
@@ -979,6 +1004,7 @@ function normalizeDecoratedLinkInput(value) {
         return {
             url: value,
             thumbnailURL: "",
+            viewerURL: "",
             filename: "",
             size: 0,
             width: 0,
@@ -990,6 +1016,7 @@ function normalizeDecoratedLinkInput(value) {
         return {
             url: "",
             thumbnailURL: "",
+            viewerURL: "",
             filename: "",
             size: 0,
             width: 0,
@@ -1000,6 +1027,7 @@ function normalizeDecoratedLinkInput(value) {
     return {
         url: typeof value.url === "string" ? value.url : "",
         thumbnailURL: typeof value.thumbnailURL === "string" ? value.thumbnailURL : "",
+        viewerURL: typeof value.viewerURL === "string" ? value.viewerURL : "",
         filename: typeof value.filename === "string" ? value.filename.trim() : "",
         size: normalizePositiveInteger(value.size),
         width: normalizePositiveInteger(value.width),

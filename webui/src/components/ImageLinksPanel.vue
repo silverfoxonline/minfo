@@ -13,6 +13,7 @@
                 </button>
                 <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-links')">{{ copyLinksLabel }}</button>
                 <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-bbcode')">{{ copyBBCodeLabel }}</button>
+                <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-thumbnail-bbcode')">{{ copyThumbnailBBCodeLabel }}</button>
                 <button class="ghost output-toolbar-btn output-toolbar-btn-danger" type="button" :disabled="busy" @click="$emit('clear')">清空</button>
             </div>
         </div>
@@ -131,12 +132,13 @@ const props = defineProps({
     stoppingAction: { type: String, required: true },
     copyLinksLabel: { type: String, required: true },
     copyBBCodeLabel: { type: String, required: true },
+    copyThumbnailBBCodeLabel: { type: String, required: true },
     linkStatusText: { type: String, required: true },
     linkItems: { type: Array, required: true },
     taskProgress: { type: Object, default: null },
 });
 
-const emit = defineEmits(["append-links", "stop-active", "copy-links", "copy-bbcode", "copy-link", "clear", "remove-link", "rerender-jpg"]);
+const emit = defineEmits(["append-links", "stop-active", "copy-links", "copy-bbcode", "copy-thumbnail-bbcode", "copy-link", "clear", "remove-link", "rerender-jpg"]);
 
 const previewStateMap = ref({});
 const lossyTooltip = "为满足图床要求该图片已被有损压缩";

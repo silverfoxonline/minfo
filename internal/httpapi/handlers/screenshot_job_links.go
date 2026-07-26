@@ -50,6 +50,7 @@ func buildTransportImageLinkItem(item screenshot.UploadedImage) transport.ImageL
 	return transport.ImageLinkItem{
 		URL:          strings.TrimSpace(item.URL),
 		ThumbnailURL: strings.TrimSpace(item.ThumbnailURL),
+		ViewerURL:    strings.TrimSpace(item.ViewerURL),
 		Filename:     item.Filename,
 		Size:         item.Size,
 		Width:        item.Width,
