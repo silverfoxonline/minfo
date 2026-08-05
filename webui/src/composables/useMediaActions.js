@@ -40,7 +40,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制大图直链BBCode");
     const copyThumbnailBBCodeLabel = computed(() => copyThumbnailBBCodeStatus.value || "复制缩略图BBCode");
     const showOutputPanel = computed(() => activePanel.value === "output" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
-    const showBDInfoPanel = computed(() => activePanel.value === "bdinfo" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
+    const showBDInfoPanel = computed(() => activePanel.value === "bdinfo");
     const showImageLinksPanel = computed(() => activePanel.value === "links" && (busy.value || linkStatusText.value !== "" || linkItems.value.length > 0));
 
     const setBusy = (isBusy, label = "", action = "") => {
