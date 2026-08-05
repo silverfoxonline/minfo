@@ -180,12 +180,12 @@
             :busy="busy"
             :copy-output-label="copyOutputLabel"
             :output-text="outputText"
-            :bdinfo-mode="bdinfoMode"
-            :show-bdinfo-modes="true"
+            :report-mode="bdinfoMode"
+            :show-report-modes="true"
             :status-message="statusMessage"
             :task-progress="taskProgress"
             @copy="copyOutputText"
-            @update:bdinfo-mode="setBDInfoMode"
+            @update:report-mode="setBDInfoMode"
         />
 
         <ImageLinksPanel

@@ -2,8 +2,8 @@
     <section class="output-panel">
         <div class="output-header">
             <h2>输出</h2>
-            <div v-if="showBDInfoModes" class="output-actions">
-                <BDInfoOutputPicker :model-value="bdinfoMode" :busy="busy" @update:model-value="$emit('update:bdinfo-mode', $event)" />
+            <div v-if="showReportModes" class="output-actions">
+                <BDInfoOutputPicker :model-value="reportMode" :busy="busy" @update:model-value="$emit('update:report-mode', $event)" />
             </div>
         </div>
         <div class="output-body">
@@ -33,13 +33,13 @@ defineProps({
     busy: { type: Boolean, required: true },
     copyOutputLabel: { type: String, required: true },
     outputText: { type: String, required: true },
-    bdinfoMode: { type: String, default: "code" },
-    showBDInfoModes: { type: Boolean, default: false },
+    reportMode: { type: String, default: "code" },
+    showReportModes: { type: Boolean, default: false },
     statusMessage: { type: String, required: true },
     taskProgress: { type: Object, default: null },
 });
 
-defineEmits(["copy", "update:bdinfo-mode"]);
+defineEmits(["copy", "update:report-mode"]);
 </script>
 
 <style scoped>
