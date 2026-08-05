@@ -45,6 +45,19 @@ func TestExtractRegularReport(t *testing.T) {
 	}
 }
 
+func TestBuildReportOutputs(t *testing.T) {
+	outputs := BuildReportOutputs(testBDInfoReport)
+	if outputs.Full != testBDInfoReport {
+		t.Fatal("BuildReportOutputs().Full did not preserve the original report")
+	}
+	if outputs.Quick != ExtractQuickSummary(testBDInfoReport) {
+		t.Fatal("BuildReportOutputs().Quick did not use the quick summary")
+	}
+	if outputs.Regular != ExtractRegularReport(testBDInfoReport) {
+		t.Fatal("BuildReportOutputs().Regular did not use the regular report")
+	}
+}
+
 func TestReportExtractionFallsBackToOriginal(t *testing.T) {
 	const report = "unrecognized report"
 	if got := ExtractQuickSummary(report); got != report {

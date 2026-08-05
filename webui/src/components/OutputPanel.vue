@@ -8,6 +8,9 @@
         </div>
         <div class="output-body">
             <TaskProgressBar v-if="taskProgress" :progress="taskProgress" />
+            <div v-if="showBDInfoModes" class="bdinfo-output-picker">
+                <BDInfoOutputPicker :model-value="bdinfoMode" :busy="busy" @update:model-value="$emit('update:bdinfo-mode', $event)" />
+            </div>
             <div v-if="outputText !== ''" class="output-text">
                 <button class="output-copy-btn" type="button" @click="$emit('copy')" :aria-label="copyOutputLabel" :title="copyOutputLabel">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -27,16 +30,19 @@
 
 <script setup>
 import TaskProgressBar from "./TaskProgressBar.vue";
+import BDInfoOutputPicker from "./BDInfoOutputPicker.vue";
 
 defineProps({
     busy: { type: Boolean, required: true },
     copyOutputLabel: { type: String, required: true },
     outputText: { type: String, required: true },
+    bdinfoMode: { type: String, default: "code" },
+    showBDInfoModes: { type: Boolean, default: false },
     statusMessage: { type: String, required: true },
     taskProgress: { type: Object, default: null },
 });
 
-defineEmits(["copy", "clear"]);
+defineEmits(["copy", "clear", "update:bdinfo-mode"]);
 </script>
 
 <style scoped>
@@ -88,6 +94,11 @@ defineEmits(["copy", "clear"]);
 .output-body {
     display: grid;
     gap: 16px;
+}
+
+.bdinfo-output-picker {
+    display: flex;
+    align-items: center;
 }
 
 .output-text {

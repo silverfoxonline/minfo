@@ -45,10 +45,6 @@
                         </div>
 
                         <div class="field">
-                            <label class="field-label-muted">BDInfo 输出</label>
-                            <BDInfoOutputPicker v-model="bdinfoMode" :busy="busy" />
-                        </div>
-                        <div class="field">
                             <label class="field-label-muted">字幕处理</label>
                             <ScreenshotSubtitleModePicker v-model="screenshotSubtitleMode" :busy="busy" />
                         </div>
@@ -149,7 +145,7 @@
                     :stopping-action="stoppingAction"
                     :has-input="hasInput"
                     @mediainfo="runInfo('/api/mediainfo', 'MediaInfo', {}, 'mediainfo')"
-                    @bdinfo="runInfo('/api/bdinfo', 'BDInfo', { bdinfo_mode: bdinfoMode }, 'bdinfo')"
+                    @bdinfo="runInfo('/api/bdinfo', 'BDInfo', {}, 'bdinfo')"
                     @download-shots="downloadShots"
                     @output-links="outputShotLinks"
                     @make-torrent="torrentDialogOpen = true"
@@ -174,9 +170,12 @@
             :busy="busy"
             :copy-output-label="copyOutputLabel"
             :output-text="outputText"
+            :bdinfo-mode="bdinfoMode"
+            :show-bdinfo-modes="showBDInfoModes"
             :status-message="statusMessage"
             :task-progress="taskProgress"
             @copy="copyOutputText"
+            @update:bdinfo-mode="setBDInfoMode"
             @clear="clearOutputText"
         />
 
@@ -209,7 +208,6 @@
 import { ref, watch } from "vue";
 import ActionButtons from "./components/ActionButtons.vue";
 import AppHeader from "./components/AppHeader.vue";
-import BDInfoOutputPicker from "./components/BDInfoOutputPicker.vue";
 import ImageLinksPanel from "./components/ImageLinksPanel.vue";
 import NoticeToast from "./components/NoticeToast.vue";
 import OutputPanel from "./components/OutputPanel.vue";
@@ -235,7 +233,6 @@ const uploadProxyURL = ref(persistedState.uploadProxyURL);
 const imageHost = ref(persistedState.imageHost);
 const imgBBAPIKey = ref(persistedState.imgBBAPIKey);
 const publishToBukeshuo = ref(persistedState.publishToBukeshuo);
-const bdinfoMode = ref(persistedState.bdinfoMode);
 const configExpanded = ref(persistedState.configExpanded);
 const torrentDialogOpen = ref(false);
 const torrentOptions = ref(persistedState.torrentOptions);
@@ -298,6 +295,7 @@ const {
 
 const {
     outputText,
+    bdinfoMode,
     linkItems,
     busy,
     activeAction,
@@ -312,6 +310,7 @@ const {
     copyThumbnailBBCodeLabel,
     statusMessage,
     showOutputPanel,
+    showBDInfoModes,
     showImageLinksPanel,
     runInfo,
     downloadShots,
@@ -322,6 +321,7 @@ const {
     clearOutputText,
     clearLinkItems,
     copyOutputText,
+    setBDInfoMode,
     copyLinks,
     copyBBCode,
     copyThumbnailBBCode,
@@ -345,8 +345,8 @@ watch(publishToBukeshuo, (enabled) => {
 });
 
 watch(
-    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, imageHost, imgBBAPIKey, publishToBukeshuo, configExpanded, bdinfoMode, torrentOptions],
-    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextImageHost, nextImgBBAPIKey, nextPublishToBukeshuo, nextConfigExpanded, nextBDInfoMode, nextTorrentOptions]) => {
+    [path, browserDir, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, imageHost, imgBBAPIKey, publishToBukeshuo, configExpanded, torrentOptions],
+    ([nextPath, nextBrowserDir, nextVariant, nextSubtitleMode, nextHDRProcessor, nextScreenshotCount, nextUploadProxyURL, nextImageHost, nextImgBBAPIKey, nextPublishToBukeshuo, nextConfigExpanded, nextTorrentOptions]) => {
         saveAppState({
             path: nextPath,
             browserDir: nextBrowserDir,
@@ -359,7 +359,6 @@ watch(
             imgBBAPIKey: nextImgBBAPIKey,
             publishToBukeshuo: nextPublishToBukeshuo,
             configExpanded: nextConfigExpanded,
-            bdinfoMode: nextBDInfoMode,
             torrentOptions: nextTorrentOptions,
         });
     },

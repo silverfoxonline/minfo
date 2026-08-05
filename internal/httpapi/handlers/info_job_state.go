@@ -12,12 +12,14 @@ import (
 func (j *infoJob) snapshot() transport.InfoJobResponse {
 	j.mu.RLock()
 	response := transport.InfoJobResponse{
-		OK:     true,
-		JobID:  j.id,
-		Status: j.status,
-		Kind:   j.kind,
-		Output: j.output,
-		Error:  j.errMessage,
+		OK:            true,
+		JobID:         j.id,
+		Status:        j.status,
+		Kind:          j.kind,
+		Output:        j.output,
+		OutputQuick:   j.outputQuick,
+		OutputRegular: j.outputRegular,
+		Error:         j.errMessage,
 	}
 	logger := j.logger
 	j.mu.RUnlock()
@@ -87,7 +89,7 @@ func (j *infoJob) requestCancel() {
 }
 
 // succeed 会记录后台任务成功产出的最终输出。
-func (j *infoJob) succeed(output string) {
+func (j *infoJob) succeed(output, outputQuick, outputRegular string) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
 
@@ -103,6 +105,8 @@ func (j *infoJob) succeed(output string) {
 
 	j.status = infoJobStatusSucceeded
 	j.output = output
+	j.outputQuick = outputQuick
+	j.outputRegular = outputRegular
 	j.errMessage = ""
 	j.updatedAt = now
 	j.completedAt = now

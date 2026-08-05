@@ -251,6 +251,8 @@ function normalizeInfoJobPayload(data = {}) {
         status: typeof data.status === "string" ? data.status : "",
         kind: typeof data.kind === "string" ? data.kind : "",
         output: typeof data.output === "string" ? data.output : "",
+        outputQuick: typeof data.output_quick === "string" ? data.output_quick : "",
+        outputRegular: typeof data.output_regular === "string" ? data.output_regular : "",
         error: typeof data.error === "string" ? data.error : "",
         logs: typeof data.logs === "string" ? data.logs : "",
         logEntries: normalizeLogEntries(data.log_entries),

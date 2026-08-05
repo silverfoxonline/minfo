@@ -16,6 +16,8 @@ import { buildBBCodeText, buildCopyText, buildLinkText, buildThumbnailBBCodeText
 
 export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, imageHost, imgBBAPIKey, hasInput) {
     const outputText = ref("");
+    const bdinfoMode = ref("code");
+    const bdinfoOutputs = ref({ quick: "", regular: "", full: "" });
     const linkItems = ref([]);
     const busy = ref(false);
     const activeAction = ref("");
@@ -38,6 +40,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制大图直链BBCode");
     const copyThumbnailBBCodeLabel = computed(() => copyThumbnailBBCodeStatus.value || "复制缩略图BBCode");
     const showOutputPanel = computed(() => activePanel.value === "output" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
+    const showBDInfoModes = computed(() => Object.values(bdinfoOutputs.value).some((value) => value !== ""));
     const showImageLinksPanel = computed(() => activePanel.value === "links" && (busy.value || linkStatusText.value !== "" || linkItems.value.length > 0));
 
     const setBusy = (isBusy, label = "", action = "") => {
@@ -53,6 +56,26 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         outputText.value = typeof text === "string" ? text : "";
     };
 
+    const setBDInfoMode = (mode) => {
+        bdinfoMode.value = mode === "regular" || mode === "full" ? mode : "code";
+        const key = bdinfoMode.value === "code" ? "quick" : bdinfoMode.value;
+        setOutputText(bdinfoOutputs.value[key]);
+    };
+
+    const applyInfoResult = (result, action) => {
+        if (action !== "bdinfo") {
+            bdinfoOutputs.value = { quick: "", regular: "", full: "" };
+            setOutputText(result.output || "没有输出。");
+            return;
+        }
+        bdinfoOutputs.value = {
+            quick: result.outputQuick || result.output || "没有输出。",
+            regular: result.outputRegular || result.output || "没有输出。",
+            full: result.output || "没有输出。",
+        };
+        setBDInfoMode(bdinfoMode.value);
+    };
+
     const setLinkStatusText = (text) => {
         linkStatusText.value = typeof text === "string" ? text : "";
     };
@@ -63,6 +86,8 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
     const clearOutputState = () => {
         setOutputText("");
+        bdinfoMode.value = "code";
+        bdinfoOutputs.value = { quick: "", regular: "", full: "" };
     };
 
     const clearLinkState = () => {
@@ -308,7 +333,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
             });
 
             clearPersistedActiveTask();
-            setOutputText(result.output || "没有输出。");
+            applyInfoResult(result, action);
         } catch (err) {
             clearPersistedActiveTask();
             logTaskError(baseTask.logLabel, err);
@@ -771,6 +796,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
     return {
         outputText,
+        bdinfoMode,
         linkItems,
         busy,
         activeAction,
@@ -785,6 +811,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         copyThumbnailBBCodeLabel,
         statusMessage,
         showOutputPanel,
+        showBDInfoModes,
         showImageLinksPanel,
         runInfo,
         downloadShots,
@@ -796,6 +823,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         clearOutputText,
         clearLinkItems,
         copyOutputText,
+        setBDInfoMode,
         copyLinks,
         copyBBCode,
         copyThumbnailBBCode,
@@ -833,7 +861,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
         if (task.jobType === "info" && job.status === "succeeded") {
             activateOutputPanel();
-            setOutputText(job.output || "没有输出。");
+            applyInfoResult(job, task.action);
         } else if (job.status === "canceled") {
             showNotice("任务已取消。");
         } else if (job.status === "failed") {

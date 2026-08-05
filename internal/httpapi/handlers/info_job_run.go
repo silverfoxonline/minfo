@@ -48,15 +48,15 @@ func (j *infoJob) run() {
 			j.fail(err)
 			return
 		}
-		j.succeed(output)
+		j.succeed(output, "", "")
 	case infoKindBDInfo:
 		j.logger.Logf("[bdinfo] 输入路径: %s", j.inputPath)
-		output, err := runBDInfo(ctx, j.inputPath, j.bdinfoMode, j.logger)
+		outputs, err := runBDInfo(ctx, j.inputPath, j.logger)
 		if err != nil {
 			j.fail(err)
 			return
 		}
-		j.succeed(output)
+		j.succeed(outputs.Full, outputs.Quick, outputs.Regular)
 	default:
 		j.fail(errors.New("unsupported info job kind"))
 	}

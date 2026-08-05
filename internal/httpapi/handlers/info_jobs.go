@@ -33,7 +33,7 @@ func InfoJobsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	job, err := createInfoJob(kind, inputPath, cleanup, r.FormValue("bdinfo_mode"))
+	job, err := createInfoJob(kind, inputPath, cleanup)
 	if err != nil {
 		if cleanup != nil {
 			cleanup()

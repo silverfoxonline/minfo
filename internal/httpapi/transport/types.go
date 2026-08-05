@@ -33,6 +33,8 @@ type TaskProgress struct {
 type InfoResponse struct {
 	OK                  bool            `json:"ok"`
 	Output              string          `json:"output,omitempty"`
+	OutputQuick         string          `json:"output_quick,omitempty"`
+	OutputRegular       string          `json:"output_regular,omitempty"`
 	Error               string          `json:"error,omitempty"`
 	Logs                string          `json:"logs,omitempty"`
 	LogEntries          []LogEntry      `json:"log_entries,omitempty"`
@@ -77,15 +79,17 @@ type TorrentJobResponse struct {
 
 // InfoJobResponse 表示信息类后台任务的创建结果、状态查询结果和最终输出。
 type InfoJobResponse struct {
-	OK         bool          `json:"ok"`
-	JobID      string        `json:"job_id,omitempty"`
-	Status     string        `json:"status,omitempty"`
-	Kind       string        `json:"kind,omitempty"`
-	Output     string        `json:"output,omitempty"`
-	Error      string        `json:"error,omitempty"`
-	Logs       string        `json:"logs,omitempty"`
-	LogEntries []LogEntry    `json:"log_entries,omitempty"`
-	Progress   *TaskProgress `json:"progress,omitempty"`
+	OK            bool          `json:"ok"`
+	JobID         string        `json:"job_id,omitempty"`
+	Status        string        `json:"status,omitempty"`
+	Kind          string        `json:"kind,omitempty"`
+	Output        string        `json:"output,omitempty"`
+	OutputQuick   string        `json:"output_quick,omitempty"`
+	OutputRegular string        `json:"output_regular,omitempty"`
+	Error         string        `json:"error,omitempty"`
+	Logs          string        `json:"logs,omitempty"`
+	LogEntries    []LogEntry    `json:"log_entries,omitempty"`
+	Progress      *TaskProgress `json:"progress,omitempty"`
 }
 
 // PathItem 表示路径联想接口返回的一条候选路径。

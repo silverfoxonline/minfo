@@ -29,27 +29,28 @@ var infoJobs = struct {
 }
 
 type infoJob struct {
-	mu          sync.RWMutex
-	id          string
-	kind        string
-	inputPath   string
-	bdinfoMode  string
-	status      string
-	output      string
-	errMessage  string
-	createdAt   time.Time
-	updatedAt   time.Time
-	completedAt time.Time
-	logger      *infoLogger
-	cleanup     func()
-	taskContext context.Context
-	cancel      context.CancelFunc
+	mu            sync.RWMutex
+	id            string
+	kind          string
+	inputPath     string
+	status        string
+	output        string
+	outputQuick   string
+	outputRegular string
+	errMessage    string
+	createdAt     time.Time
+	updatedAt     time.Time
+	completedAt   time.Time
+	logger        *infoLogger
+	cleanup       func()
+	taskContext   context.Context
+	cancel        context.CancelFunc
 
 	cancelRequested bool
 }
 
 // createInfoJob 会创建一个新的信息类后台任务，并立即启动后台执行流程。
-func createInfoJob(kind, inputPath string, cleanup func(), bdinfoMode string) (*infoJob, error) {
+func createInfoJob(kind, inputPath string, cleanup func()) (*infoJob, error) {
 	pruneInfoJobs(time.Now())
 
 	jobID, err := buildInfoJobID()
@@ -63,7 +64,6 @@ func createInfoJob(kind, inputPath string, cleanup func(), bdinfoMode string) (*
 		id:          jobID,
 		kind:        kind,
 		inputPath:   inputPath,
-		bdinfoMode:  bdinfoMode,
 		status:      infoJobStatusPending,
 		createdAt:   now,
 		updatedAt:   now,

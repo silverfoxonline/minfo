@@ -92,29 +92,19 @@ func BDInfoHandler() http.HandlerFunc {
 		ctx, cancel := context.WithTimeout(r.Context(), config.RequestTimeout)
 		defer cancel()
 
-		output, err := runBDInfo(ctx, path, r.FormValue("bdinfo_mode"), logger)
+		outputs, err := runBDInfo(ctx, path, logger)
 		if err != nil {
 			writeInfoError(w, http.StatusInternalServerError, err.Error(), logger)
 			return
 		}
 		transport.WriteJSON(w, http.StatusOK, transport.InfoResponse{
-			OK:         true,
-			Output:     output,
-			Logs:       logger.String(),
-			LogEntries: logger.Entries(),
+			OK:            true,
+			Output:        outputs.Full,
+			OutputQuick:   outputs.Quick,
+			OutputRegular: outputs.Regular,
+			Logs:          logger.String(),
+			LogEntries:    logger.Entries(),
 		})
-	}
-}
-
-// normalizeBDInfoMode 规范化 BDInfo 输出模式，未知值沿用默认精简报告。
-func normalizeBDInfoMode(mode string) string {
-	switch strings.TrimSpace(strings.ToLower(mode)) {
-	case "full":
-		return "full"
-	case "regular":
-		return "regular"
-	default:
-		return "code"
 	}
 }
 
@@ -160,30 +150,18 @@ func runMediaInfo(ctx context.Context, path string, logger *infoLogger, bin stri
 }
 
 // runBDInfo 会执行完整的 BDInfo 探测流程，并按请求模式返回精简或完整输出。
-func runBDInfo(ctx context.Context, path, mode string, logger *infoLogger) (string, error) {
+func runBDInfo(ctx context.Context, path string, logger *infoLogger) (bdinfo.ReportOutputs, error) {
 	result, err := bdinfo.Run(ctx, path, bdinfo.RunOptions{
 		CommandOutput: logger.CommandOutput("bdinfo"),
 		Logf:          logger.Logf,
 	})
 	if err != nil {
 		logger.LogMultiline("[bdinfo][error] ", err.Error())
-		return "", err
-	}
-
-	output := result.Output
-	switch normalizeBDInfoMode(mode) {
-	case "code":
-		logger.Logf("[bdinfo] 输出模式: 精简报告")
-		output = bdinfo.ExtractQuickSummary(output)
-	case "regular":
-		logger.Logf("[bdinfo] 输出模式: 常规报告")
-		output = bdinfo.ExtractRegularReport(output)
-	case "full":
-		logger.Logf("[bdinfo] 输出模式: 完整报告")
+		return bdinfo.ReportOutputs{}, err
 	}
 
 	logger.Logf("[bdinfo] 完成: %s", result.ResolvedPath)
-	return output, nil
+	return bdinfo.BuildReportOutputs(result.Output), nil
 }
 
 // formatCommand 会把命令和参数格式化成便于日志展示的可读字符串。

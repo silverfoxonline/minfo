@@ -10,6 +10,20 @@ import (
 
 var sizeLinePattern = regexp.MustCompile(`^Size:\s*([0-9,]+)\s+bytes`)
 
+type ReportOutputs struct {
+	Quick   string
+	Regular string
+	Full    string
+}
+
+func BuildReportOutputs(report string) ReportOutputs {
+	return ReportOutputs{
+		Quick:   ExtractQuickSummary(report),
+		Regular: ExtractRegularReport(report),
+		Full:    report,
+	}
+}
+
 // ExtractCodeBlock 从带有 [code]...[/code] 的输出中提取最有代表性的代码块；优先选择包含 DISC INFO 的块。
 func ExtractCodeBlock(output string) string {
 	matches := regexp.MustCompile(`(?is)\[code\](.*?)\[/code\]`).FindAllStringSubmatch(output, -1)

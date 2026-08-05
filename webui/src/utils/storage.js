@@ -12,7 +12,6 @@ const DEFAULT_STATE = {
     imgBBAPIKey: "",
     publishToBukeshuo: false,
     configExpanded: false,
-    bdinfoMode: "code",
     torrentOptions: {
         format: "v1",
         pieceLength: 4 << 20,
@@ -106,7 +105,6 @@ function normalizeState(value) {
         imgBBAPIKey: normalizeImgBBAPIKey(source.imgBBAPIKey),
         publishToBukeshuo: source.publishToBukeshuo === true,
         configExpanded: source.configExpanded === true,
-        bdinfoMode: normalizeBDInfoMode(source.bdinfoMode),
         torrentOptions: normalizeTorrentOptions(source.torrentOptions),
     };
 }
@@ -169,10 +167,6 @@ function normalizeSubtitleMode(value) {
 
 function normalizeHDRProcessor(value) {
     return value === "zscale" ? "zscale" : DEFAULT_STATE.screenshotHDRProcessor;
-}
-
-function normalizeBDInfoMode(value) {
-    return value === "full" || value === "regular" ? value : DEFAULT_STATE.bdinfoMode;
 }
 
 function normalizeScreenshotCount(value) {
