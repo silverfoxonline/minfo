@@ -16,7 +16,6 @@ import { buildBBCodeText, buildCopyText, buildLinkText, buildThumbnailBBCodeText
 
 export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, imageHost, imgBBAPIKey, hasInput) {
     const outputText = ref("");
-    const outputKind = ref("");
     const bdinfoMode = ref("code");
     const bdinfoOutputs = ref({ quick: "", regular: "", full: "" });
     const linkItems = ref([]);
@@ -41,7 +40,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制大图直链BBCode");
     const copyThumbnailBBCodeLabel = computed(() => copyThumbnailBBCodeStatus.value || "复制缩略图BBCode");
     const showOutputPanel = computed(() => activePanel.value === "output" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
-    const showBDInfoModes = computed(() => outputKind.value === "bdinfo" || activeAction.value === "bdinfo");
+    const showBDInfoPanel = computed(() => activePanel.value === "bdinfo" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
     const showImageLinksPanel = computed(() => activePanel.value === "links" && (busy.value || linkStatusText.value !== "" || linkItems.value.length > 0));
 
     const setBusy = (isBusy, label = "", action = "") => {
@@ -64,7 +63,6 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     };
 
     const applyInfoResult = (result, action) => {
-            outputKind.value = action;
         if (action !== "bdinfo") {
             bdinfoOutputs.value = { quick: "", regular: "", full: "" };
             setOutputText(result.output || "没有输出。");
@@ -88,7 +86,6 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
     const clearOutputState = () => {
         setOutputText("");
-        outputKind.value = "";
         bdinfoMode.value = "code";
         bdinfoOutputs.value = { quick: "", regular: "", full: "" };
     };
@@ -107,8 +104,8 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         clearTaskProgress();
     };
 
-    const activateOutputPanel = () => {
-        activePanel.value = "output";
+    const activateOutputPanel = (action = "") => {
+        activePanel.value = action === "bdinfo" ? "bdinfo" : "output";
         clearTaskProgress();
         clearLinkState();
         clearOutputState();
@@ -311,14 +308,13 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         const baseTask = {
             jobType: "info",
             action,
-            panel: "output",
+            panel: action === "bdinfo" ? "bdinfo" : "output",
             jobId,
             logLabel: action || label.toLowerCase(),
         };
 
         try {
-            activateOutputPanel();
-            outputKind.value = action;
+            activateOutputPanel(action);
             applyInfoProgress(label, action, "pending");
 
             let trackedTask = baseTask;
@@ -343,7 +339,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
             logTaskError(baseTask.logLabel, err);
 
             if (err?.canceled) {
-                activateOutputPanel();
+                activateOutputPanel(action);
                 setOutputText(`${label} 任务已取消。`);
                 showNotice(`${label} 任务已取消。`);
                 return;
@@ -805,7 +801,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         copyThumbnailBBCodeLabel,
         statusMessage,
         showOutputPanel,
-        showBDInfoModes,
+        showBDInfoPanel,
         showImageLinksPanel,
         runInfo,
         downloadShots,
@@ -853,7 +849,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         stoppingAction.value = "";
 
         if (task.jobType === "info" && job.status === "succeeded") {
-            activateOutputPanel();
+            activateOutputPanel(task.action);
             applyInfoResult(job, task.action);
         } else if (job.status === "canceled") {
             showNotice("任务已取消。");

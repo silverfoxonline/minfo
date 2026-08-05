@@ -170,8 +170,18 @@
             :busy="busy"
             :copy-output-label="copyOutputLabel"
             :output-text="outputText"
+            :status-message="statusMessage"
+            :task-progress="taskProgress"
+            @copy="copyOutputText"
+        />
+
+        <OutputPanel
+            v-if="showBDInfoPanel"
+            :busy="busy"
+            :copy-output-label="copyOutputLabel"
+            :output-text="outputText"
             :bdinfo-mode="bdinfoMode"
-            :show-bdinfo-modes="showBDInfoModes"
+            :show-bdinfo-modes="true"
             :status-message="statusMessage"
             :task-progress="taskProgress"
             @copy="copyOutputText"
@@ -309,7 +319,7 @@ const {
     copyThumbnailBBCodeLabel,
     statusMessage,
     showOutputPanel,
-    showBDInfoModes,
+    showBDInfoPanel,
     showImageLinksPanel,
     runInfo,
     downloadShots,
