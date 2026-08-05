@@ -2,12 +2,12 @@
     <section class="output-panel">
         <div class="output-header">
             <h2>输出</h2>
+            <div v-if="showBDInfoModes" class="output-actions">
+                <BDInfoOutputPicker :model-value="bdinfoMode" :busy="busy" @update:model-value="$emit('update:bdinfo-mode', $event)" />
+            </div>
         </div>
         <div class="output-body">
             <TaskProgressBar v-if="taskProgress" :progress="taskProgress" />
-            <div v-if="showBDInfoModes" class="bdinfo-output-picker">
-                <BDInfoOutputPicker :model-value="bdinfoMode" :busy="busy" @update:model-value="$emit('update:bdinfo-mode', $event)" />
-            </div>
             <div v-if="outputText !== ''" class="output-text">
                 <button class="output-copy-btn" type="button" @click="$emit('copy')" :aria-label="copyOutputLabel" :title="copyOutputLabel">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -72,7 +72,7 @@ defineEmits(["copy", "update:bdinfo-mode"]);
     gap: 16px;
 }
 
-.bdinfo-output-picker {
+.output-actions {
     display: flex;
     align-items: center;
 }
