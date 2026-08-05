@@ -46,6 +46,46 @@ func ExtractCodeBlock(output string) string {
 	return best
 }
 
+func ExtractQuickSummary(report string) string {
+	lines := splitLines(report)
+	start := findReportHeading(lines, "QUICK SUMMARY:", 0)
+	if start < 0 {
+		return report
+	}
+
+	end := len(lines)
+	for index := start + 1; index < len(lines); index++ {
+		line := strings.TrimSpace(lines[index])
+		if len(line) >= 4 && strings.Trim(line, "*") == "" {
+			end = index
+			break
+		}
+	}
+	return strings.TrimSpace(strings.Join(lines[start:end], "\n"))
+}
+
+func ExtractRegularReport(report string) string {
+	lines := splitLines(report)
+	start := findReportHeading(lines, "DISC INFO:", 0)
+	if start < 0 {
+		return report
+	}
+	end := findReportHeading(lines, "CHAPTERS:", start+1)
+	if end < 0 {
+		return report
+	}
+	return strings.TrimSpace(strings.Join(lines[start:end], "\n"))
+}
+
+func findReportHeading(lines []string, heading string, start int) int {
+	for index := start; index < len(lines); index++ {
+		if strings.EqualFold(strings.TrimSpace(lines[index]), heading) {
+			return index
+		}
+	}
+	return -1
+}
+
 // SelectLargestPlaylistBlock 从完整 BDInfo 报告中保留体积最大的 PLAYLIST 区块及其前置说明。
 func SelectLargestPlaylistBlock(report string) string {
 	lines := splitLines(report)

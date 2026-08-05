@@ -21,7 +21,7 @@ func TestDefaultBinaryPath(t *testing.T) {
 func TestBuildCommandArgsDefaultsToWholeDiscMode(t *testing.T) {
 	t.Setenv("BDINFO_ARGS", "")
 
-	args, err := buildCommandArgs("/media/disc", "/tmp/report", "", false)
+	args, err := buildCommandArgs("/media/disc", "/tmp/report", "")
 	if err != nil {
 		t.Fatalf("buildCommandArgs returned error: %v", err)
 	}
@@ -41,7 +41,7 @@ func TestBuildCommandArgsDefaultsToWholeDiscMode(t *testing.T) {
 func TestBuildCommandArgsKeepsExplicitPlaylistSelection(t *testing.T) {
 	t.Setenv("BDINFO_ARGS", `-m "00006.MPLS,00009.MPLS"`)
 
-	args, err := buildCommandArgs("/media/disc", "/tmp/report", "", false)
+	args, err := buildCommandArgs("/media/disc", "/tmp/report", "")
 	if err != nil {
 		t.Fatalf("buildCommandArgs returned error: %v", err)
 	}
@@ -61,50 +61,12 @@ func TestBuildCommandArgsKeepsExplicitPlaylistSelection(t *testing.T) {
 func TestBuildCommandArgsUsesSelectedMPLS(t *testing.T) {
 	t.Setenv("BDINFO_ARGS", "")
 
-	args, err := buildCommandArgs("/media/disc", "/tmp/report", "00080.MPLS", false)
+	args, err := buildCommandArgs("/media/disc", "/tmp/report", "00080.MPLS")
 	if err != nil {
 		t.Fatalf("buildCommandArgs returned error: %v", err)
 	}
 
 	want := []string{"-m", "00080.MPLS", "/media/disc", "/tmp/report"}
-	if len(args) != len(want) {
-		t.Fatalf("len(args) = %d, want %d (%q)", len(args), len(want), args)
-	}
-	for index := range want {
-		if args[index] != want[index] {
-			t.Fatalf("args[%d] = %q, want %q", index, args[index], want[index])
-		}
-	}
-}
-
-func TestBuildCommandArgsQuickModeKeepsWholeDiscSelection(t *testing.T) {
-	t.Setenv("BDINFO_ARGS", "")
-
-	args, err := buildCommandArgs("/media/disc", "/tmp/report", "", true)
-	if err != nil {
-		t.Fatalf("buildCommandArgs returned error: %v", err)
-	}
-
-	want := []string{"-q", "-w", "/media/disc", "/tmp/report"}
-	if len(args) != len(want) {
-		t.Fatalf("len(args) = %d, want %d (%q)", len(args), len(want), args)
-	}
-	for index := range want {
-		if args[index] != want[index] {
-			t.Fatalf("args[%d] = %q, want %q", index, args[index], want[index])
-		}
-	}
-}
-
-func TestBuildCommandArgsQuickModeKeepsSelectedMPLS(t *testing.T) {
-	t.Setenv("BDINFO_ARGS", "")
-
-	args, err := buildCommandArgs("/media/disc", "/tmp/report", "00080.MPLS", true)
-	if err != nil {
-		t.Fatalf("buildCommandArgs returned error: %v", err)
-	}
-
-	want := []string{"-q", "-m", "00080.MPLS", "/media/disc", "/tmp/report"}
 	if len(args) != len(want) {
 		t.Fatalf("len(args) = %d, want %d (%q)", len(args), len(want), args)
 	}

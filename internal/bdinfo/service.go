@@ -19,7 +19,6 @@ const defaultBinaryPath = system.BDInfoBinaryPath
 type RunOptions struct {
 	CommandOutput system.OutputLineHandler
 	Logf          func(format string, args ...any)
-	Quick         bool
 }
 
 // Result 表示一次 BDInfo 运行返回的最终结果。
@@ -52,7 +51,7 @@ func Run(ctx context.Context, inputPath string, options RunOptions) (Result, err
 	}
 	defer staged.cleanup()
 
-	args, err := buildCommandArgs(staged.scanInput, staged.workDir, resolved.Playlist, options.Quick)
+	args, err := buildCommandArgs(staged.scanInput, staged.workDir, resolved.Playlist)
 	if err != nil {
 		return Result{}, err
 	}

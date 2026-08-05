@@ -172,7 +172,7 @@ function normalizeHDRProcessor(value) {
 }
 
 function normalizeBDInfoMode(value) {
-    return value === "full" ? "full" : DEFAULT_STATE.bdinfoMode;
+    return value === "full" || value === "regular" ? value : DEFAULT_STATE.bdinfoMode;
 }
 
 function normalizeScreenshotCount(value) {

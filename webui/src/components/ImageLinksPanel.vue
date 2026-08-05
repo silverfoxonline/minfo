@@ -11,7 +11,7 @@
                 >
                     {{ appendLabel }}
                 </button>
-                <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-links')">{{ copyLinksLabel }}</button>
+                <button class="output-toolbar-btn output-toolbar-btn-primary" type="button" @click="$emit('copy-links')">{{ copyLinksLabel }}</button>
                 <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-bbcode')">{{ copyBBCodeLabel }}</button>
                 <button class="ghost output-toolbar-btn" type="button" @click="$emit('copy-thumbnail-bbcode')">{{ copyThumbnailBBCodeLabel }}</button>
                 <button class="ghost output-toolbar-btn output-toolbar-btn-danger" type="button" :disabled="busy" @click="$emit('clear')">清空</button>
@@ -281,6 +281,21 @@ const markError = (id) => {
     border-color: rgba(47, 111, 109, 0.36);
     color: #245f5d;
     box-shadow: 0 8px 18px rgba(47, 111, 109, 0.08);
+}
+
+.output-toolbar-btn.output-toolbar-btn-primary {
+    background: #16a34a;
+    border-color: #15803d;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(22, 163, 74, 0.2);
+}
+
+.output-toolbar-btn.output-toolbar-btn-primary:hover,
+.output-toolbar-btn.output-toolbar-btn-primary:focus-visible {
+    background: #15803d;
+    border-color: #166534;
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
 }
 
 .output-toolbar-btn.output-toolbar-btn-danger:hover:not(:disabled),

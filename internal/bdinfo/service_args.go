@@ -10,7 +10,7 @@ import (
 )
 
 // buildCommandArgs 会按 BDInfoCLI 的位置参数规则构建命令参数。
-func buildCommandArgs(scanInput, reportDir, playlist string, quick bool) ([]string, error) {
+func buildCommandArgs(scanInput, reportDir, playlist string) ([]string, error) {
 	extraArgs, err := splitCommandArgs(strings.TrimSpace(os.Getenv("BDINFO_ARGS")))
 	if err != nil {
 		return nil, fmt.Errorf("invalid BDINFO_ARGS: %w", err)
@@ -18,9 +18,6 @@ func buildCommandArgs(scanInput, reportDir, playlist string, quick bool) ([]stri
 
 	args := make([]string, 0, len(extraArgs)+5)
 	args = append(args, extraArgs...)
-	if quick && !hasQuickScanArg(extraArgs) {
-		args = append(args, "-q")
-	}
 	selectionSpecified := hasPlaylistSelectionArg(extraArgs)
 	if playlist != "" && !selectionSpecified {
 		args = append(args, "-m", playlist)
@@ -33,15 +30,6 @@ func buildCommandArgs(scanInput, reportDir, playlist string, quick bool) ([]stri
 	}
 	args = append(args, scanInput, reportDir)
 	return args, nil
-}
-
-func hasQuickScanArg(args []string) bool {
-	for _, arg := range args {
-		if arg == "-q" || arg == "--quick" {
-			return true
-		}
-	}
-	return false
 }
 
 // hasPlaylistSelectionArg 判断额外参数里是否已经显式指定了 playlist 选择模式。

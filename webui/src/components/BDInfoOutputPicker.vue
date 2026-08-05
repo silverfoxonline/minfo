@@ -12,6 +12,15 @@
         <button
             type="button"
             class="ghost variant-option"
+            :class="{ active: modelValue === 'regular' }"
+            :disabled="busy"
+            @click="$emit('update:modelValue', 'regular')"
+        >
+            常规报告
+        </button>
+        <button
+            type="button"
+            class="ghost variant-option"
             :class="{ active: modelValue === 'full' }"
             :disabled="busy"
             @click="$emit('update:modelValue', 'full')"
