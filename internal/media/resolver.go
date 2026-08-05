@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 )
 
 var errNoISO = errors.New("no iso found")
@@ -27,6 +28,7 @@ type videoCandidate struct {
 type BDInfoSource struct {
 	Path     string
 	Playlist string
+	Label    string
 }
 
 // ResolveScreenshotSource 把输入路径解析成可直接交给截图流程的实际视频文件，并返回可能需要的清理函数。
@@ -145,13 +147,13 @@ func ResolveBDInfoSource(ctx context.Context, input string) (BDInfoSource, func(
 			return resolveBDInfoFromMountedISO(ctx, input)
 		}
 		if root, playlist, ok := resolveBDInfoPlaylistSelection(input); ok {
-			return BDInfoSource{Path: root, Playlist: playlist}, func() {}, nil
+			return BDInfoSource{Path: root, Playlist: playlist, Label: filepath.Base(root)}, func() {}, nil
 		}
 		return BDInfoSource{}, func() {}, errors.New("path must be a folder containing BDMV or ISO, or a MPLS file under BDMV/PLAYLIST")
 	}
 
 	if bdmvRoot, ok := resolveBDInfoRoot(input); ok {
-		return BDInfoSource{Path: bdmvRoot}, func() {}, nil
+		return BDInfoSource{Path: bdmvRoot, Label: filepath.Base(bdmvRoot)}, func() {}, nil
 	}
 
 	isoPath, err := findISOInDir(input)

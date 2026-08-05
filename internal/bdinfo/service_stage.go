@@ -22,7 +22,7 @@ type stagedSource struct {
 }
 
 // stageSource 为 BDInfo 准备工作目录和扫描目标，并返回对应的清理函数。
-func stageSource(ctx context.Context, sourcePath string, options RunOptions) (stagedSource, error) {
+func stageSource(ctx context.Context, sourcePath, discLabel string, options RunOptions) (stagedSource, error) {
 	workDir, err := os.MkdirTemp("", "minfo-bdinfo-*")
 	if err != nil {
 		return stagedSource{}, err
@@ -44,7 +44,7 @@ func stageSource(ctx context.Context, sourcePath string, options RunOptions) (st
 
 	sourceBDMV := detectBDMVSource(sourcePath)
 	if sourceBDMV != "" {
-		bindDir := filepath.Join(workDir, "source")
+		bindDir := filepath.Join(workDir, safeDiscLabel(discLabel, sourcePath))
 		bindTarget := filepath.Join(bindDir, "BDMV")
 		if err := os.MkdirAll(bindTarget, 0o755); err != nil {
 			cleanup()
@@ -76,7 +76,7 @@ func stageSource(ctx context.Context, sourcePath string, options RunOptions) (st
 		return stage, nil
 	}
 
-	bindDir := filepath.Join(workDir, "source")
+	bindDir := filepath.Join(workDir, safeDiscLabel(discLabel, sourcePath))
 	if err := os.MkdirAll(bindDir, 0o755); err != nil {
 		cleanup()
 		return stagedSource{}, err
@@ -114,6 +114,26 @@ func detectBDMVSource(path string) string {
 func directoryExists(path string) bool {
 	info, err := os.Stat(path)
 	return err == nil && info.IsDir()
+}
+
+func safeDiscLabel(label, sourcePath string) string {
+	label = strings.TrimSpace(label)
+	if label == "" {
+		label = filepath.Base(filepath.Clean(sourcePath))
+	}
+	label = strings.Map(func(r rune) rune {
+		switch r {
+		case '/', '\\', ':', '*', '?', '"', '<', '>', '|':
+			return '_'
+		default:
+			return r
+		}
+	}, label)
+	label = strings.Trim(label, ". ")
+	if label == "" || label == "." || label == string(filepath.Separator) {
+		return "disc"
+	}
+	return label
 }
 
 // bindMountPath 将源目录只读绑定挂载到目标路径，并返回卸载清理函数。

@@ -127,3 +127,24 @@ func TestFindReportFilePrefersTextReport(t *testing.T) {
 		t.Fatalf("findReportFile() = %q, want %q", got, reportPath)
 	}
 }
+
+func TestSafeDiscLabel(t *testing.T) {
+	tests := []struct {
+		name       string
+		label      string
+		sourcePath string
+		want       string
+	}{
+		{name: "explicit label", label: "DREAMCATCHER", sourcePath: "/media/other", want: "DREAMCATCHER"},
+		{name: "invalid path characters", label: `DISC: ONE/BD`, sourcePath: "/media/other", want: "DISC_ ONE_BD"},
+		{name: "source folder fallback", sourcePath: "/media/DREAMCATCHER", want: "DREAMCATCHER"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := safeDiscLabel(tt.label, tt.sourcePath); got != tt.want {
+				t.Fatalf("safeDiscLabel(%q, %q) = %q, want %q", tt.label, tt.sourcePath, got, tt.want)
+			}
+		})
+	}
+}

@@ -55,6 +55,9 @@ func TestResolveBDInfoSourceFromMPLS(t *testing.T) {
 	if source.Playlist != "00080.MPLS" {
 		t.Fatalf("source.Playlist = %q, want %q", source.Playlist, "00080.MPLS")
 	}
+	if source.Label != "disc" {
+		t.Fatalf("source.Label = %q, want %q", source.Label, "disc")
+	}
 }
 
 // TestSuggestPathsIncludesMPLSDuration 验证路径联想会为 MPLS 文件附带格式化时长。

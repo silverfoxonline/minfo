@@ -45,7 +45,7 @@ func Run(ctx context.Context, inputPath string, options RunOptions) (Result, err
 	}
 	options.logf("[bdinfo] 使用命令: %s", binaryPath)
 
-	staged, err := stageSource(ctx, resolved.Path, options)
+	staged, err := stageSource(ctx, resolved.Path, resolved.Label, options)
 	if err != nil {
 		return Result{}, err
 	}

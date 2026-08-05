@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"minfo/internal/system"
 )
 
 // isISOFile 判断路径是否以 .iso 结尾。
@@ -93,6 +95,14 @@ func resolveVideoFromMountedISO(ctx context.Context, isoPath string) (string, fu
 
 // resolveBDInfoFromMountedISO 挂载 ISO 并返回其中可供 BDInfo 扫描的蓝光根目录。
 func resolveBDInfoFromMountedISO(ctx context.Context, isoPath string) (BDInfoSource, func(), error) {
+	label := strings.TrimSuffix(filepath.Base(isoPath), filepath.Ext(isoPath))
+	if blkidBin, err := system.ResolveBin(system.BlkidBinaryPath); err == nil {
+		if stdout, _, runErr := system.RunCommand(ctx, blkidBin, "-s", "LABEL", "-o", "value", isoPath); runErr == nil {
+			if volumeLabel := strings.TrimSpace(stdout); volumeLabel != "" {
+				label = volumeLabel
+			}
+		}
+	}
 	mountDir, cleanup, err := mountISO(ctx, isoPath)
 	if err != nil {
 		return BDInfoSource{}, func() {}, err
@@ -102,5 +112,5 @@ func resolveBDInfoFromMountedISO(ctx context.Context, isoPath string) (BDInfoSou
 		cleanup()
 		return BDInfoSource{}, func() {}, errors.New("BDMV folder not found in ISO")
 	}
-	return BDInfoSource{Path: root}, cleanup, nil
+	return BDInfoSource{Path: root, Label: label}, cleanup, nil
 }

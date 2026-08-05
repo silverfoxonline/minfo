@@ -23,6 +23,7 @@ const (
 	MountBinaryPath     = "/bin/mount"
 	UmountBinaryPath    = "/bin/umount"
 	ModprobeBinaryPath  = "/sbin/modprobe"
+	BlkidBinaryPath     = "/sbin/blkid"
 )
 
 // ResolveBin 会校验固定路径的可执行文件当前可用，并返回该固定路径。
