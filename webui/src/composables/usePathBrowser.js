@@ -44,12 +44,14 @@ export function usePathBrowser(options = {}) {
             browserEntries.value = buildEntries(data.items);
             browserDir.value = dir && dir !== "" ? cleanPath(dir) : browserRoot.value || "";
             searchKeyword.value = "";
+            return true;
         } catch (err) {
             if (err?.name === "AbortError") {
-                return;
+                return false;
             }
             browserError.value = err?.message || "读取路径失败。";
             browserEntries.value = [];
+            return false;
         } finally {
             browserLoading.value = false;
         }
@@ -80,7 +82,24 @@ export function usePathBrowser(options = {}) {
     };
 
     const refreshBrowser = async () => {
-        await loadDirectory(browserDir.value || "");
+        let candidate = browserDir.value || "";
+        const root = normalizeComparePath(browserRoot.value);
+
+        while (candidate !== "") {
+            if (await loadDirectory(candidate)) {
+                return;
+            }
+            if (root !== "" && normalizeComparePath(candidate) === root) {
+                break;
+            }
+            const parent = getParentDirectory(candidate, browserRoot.value);
+            if (parent === candidate) {
+                break;
+            }
+            candidate = parent;
+        }
+
+        await loadDirectory("");
     };
 
     const navigateToDirectory = async (dir) => {

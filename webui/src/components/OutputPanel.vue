@@ -2,9 +2,6 @@
     <section class="output-panel">
         <div class="output-header">
             <h2>输出</h2>
-            <div class="output-actions">
-                <button class="output-clear-btn" :disabled="busy" @click="$emit('clear')">清空</button>
-            </div>
         </div>
         <div class="output-body">
             <TaskProgressBar v-if="taskProgress" :progress="taskProgress" />
@@ -42,7 +39,7 @@ defineProps({
     taskProgress: { type: Object, default: null },
 });
 
-defineEmits(["copy", "clear", "update:bdinfo-mode"]);
+defineEmits(["copy", "update:bdinfo-mode"]);
 </script>
 
 <style scoped>
@@ -65,30 +62,9 @@ defineEmits(["copy", "clear", "update:bdinfo-mode"]);
     gap: 16px;
 }
 
-.output-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
 .output-header h2 {
     margin: 0;
     font-family: var(--font-display);
-}
-
-.output-clear-btn {
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: rgba(74, 90, 99, 0.74);
-    box-shadow: none;
-    padding: 8px 10px;
-}
-
-.output-clear-btn:hover {
-    background: rgba(155, 55, 52, 0.08);
-    color: #9b3734;
-    transform: none;
 }
 
 .output-body {
@@ -180,10 +156,5 @@ defineEmits(["copy", "clear", "update:bdinfo-mode"]);
         flex-direction: column;
     }
 
-    .output-actions {
-        width: 100%;
-        justify-content: flex-start;
-        flex-wrap: wrap;
-    }
 }
 </style>

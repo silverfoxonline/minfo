@@ -39,16 +39,16 @@
                 </div>
                 <Transition name="config-collapse">
                     <div id="config-panel" v-show="configExpanded" class="config-grid">
-                        <div class="field">
+                        <div class="field config-screenshot">
                             <label class="field-label-muted">截图模式</label>
                             <ScreenshotVariantPicker v-model="screenshotVariant" :busy="busy" />
                         </div>
 
-                        <div class="field">
+                        <div class="field config-subtitle">
                             <label class="field-label-muted">字幕处理</label>
                             <ScreenshotSubtitleModePicker v-model="screenshotSubtitleMode" :busy="busy" />
                         </div>
-                        <div class="field">
+                        <div class="field config-hdr">
                             <div class="field-label-with-help">
                                 <label class="field-label-muted">HDR / DV 色彩空间转换</label>
                                 <span
@@ -66,7 +66,7 @@
                             </div>
                             <ScreenshotHDRProcessorPicker v-model="screenshotHDRProcessor" :busy="busy" />
                         </div>
-                        <div class="field">
+                        <div class="field config-count">
                             <label for="screenshot-count" class="field-label-muted">截图数量</label>
                             <input
                                 id="screenshot-count"
@@ -176,7 +176,6 @@
             :task-progress="taskProgress"
             @copy="copyOutputText"
             @update:bdinfo-mode="setBDInfoMode"
-            @clear="clearOutputText"
         />
 
         <ImageLinksPanel
@@ -318,7 +317,6 @@ const {
     makeTorrent,
     appendShotLinks,
     stopActiveTask,
-    clearOutputText,
     clearLinkItems,
     copyOutputText,
     setBDInfoMode,
@@ -467,6 +465,26 @@ watch(
 
 .config-grid .field {
     margin-bottom: 0;
+}
+
+.config-screenshot {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.config-hdr {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.config-subtitle {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.config-count {
+    grid-column: 2;
+    grid-row: 2;
 }
 
 .config-collapse-enter-active,
@@ -638,6 +656,14 @@ watch(
 
     .config-grid {
         grid-template-columns: 1fr;
+    }
+
+    .config-screenshot,
+    .config-hdr,
+    .config-subtitle,
+    .config-count {
+        grid-column: auto;
+        grid-row: auto;
     }
 }
 </style>

@@ -16,6 +16,7 @@ import { buildBBCodeText, buildCopyText, buildLinkText, buildThumbnailBBCodeText
 
 export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode, screenshotHDRProcessor, screenshotCount, uploadProxyURL, publishToBukeshuo, imageHost, imgBBAPIKey, hasInput) {
     const outputText = ref("");
+    const outputKind = ref("");
     const bdinfoMode = ref("code");
     const bdinfoOutputs = ref({ quick: "", regular: "", full: "" });
     const linkItems = ref([]);
@@ -40,7 +41,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     const copyBBCodeLabel = computed(() => copyBBCodeStatus.value || "复制大图直链BBCode");
     const copyThumbnailBBCodeLabel = computed(() => copyThumbnailBBCodeStatus.value || "复制缩略图BBCode");
     const showOutputPanel = computed(() => activePanel.value === "output" && (busy.value || statusMessage.value !== "" || outputText.value !== ""));
-    const showBDInfoModes = computed(() => Object.values(bdinfoOutputs.value).some((value) => value !== ""));
+    const showBDInfoModes = computed(() => outputKind.value === "bdinfo");
     const showImageLinksPanel = computed(() => activePanel.value === "links" && (busy.value || linkStatusText.value !== "" || linkItems.value.length > 0));
 
     const setBusy = (isBusy, label = "", action = "") => {
@@ -63,6 +64,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
     };
 
     const applyInfoResult = (result, action) => {
+            outputKind.value = action;
         if (action !== "bdinfo") {
             bdinfoOutputs.value = { quick: "", regular: "", full: "" };
             setOutputText(result.output || "没有输出。");
@@ -86,6 +88,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
     const clearOutputState = () => {
         setOutputText("");
+        outputKind.value = "";
         bdinfoMode.value = "code";
         bdinfoOutputs.value = { quick: "", regular: "", full: "" };
     };
@@ -315,6 +318,7 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
 
         try {
             activateOutputPanel();
+            outputKind.value = action;
             applyInfoProgress(label, action, "pending");
 
             let trackedTask = baseTask;
@@ -652,16 +656,6 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         }
     };
 
-    const clearOutputText = () => {
-        if (busy.value) {
-            return;
-        }
-        clearOutputState();
-        if (activePanel.value === "output") {
-            hidePanels();
-        }
-    };
-
     const clearLinkItems = () => {
         if (busy.value) {
             return;
@@ -820,7 +814,6 @@ export function useMediaActions(path, screenshotVariant, screenshotSubtitleMode,
         appendShotLinks,
         rerenderLossyLinkAsJPG,
         stopActiveTask,
-        clearOutputText,
         clearLinkItems,
         copyOutputText,
         setBDInfoMode,
