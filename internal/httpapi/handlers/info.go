@@ -154,9 +154,11 @@ func runMediaInfo(ctx context.Context, path string, logger *infoLogger, bin stri
 
 // runBDInfo 会执行完整的 BDInfo 探测流程，并按请求模式返回精简或完整输出。
 func runBDInfo(ctx context.Context, path, mode string, logger *infoLogger) (string, error) {
+	quick := shouldExtractBDInfoCode(mode)
 	result, err := bdinfo.Run(ctx, path, bdinfo.RunOptions{
 		CommandOutput: logger.CommandOutput("bdinfo"),
 		Logf:          logger.Logf,
+		Quick:         quick,
 	})
 	if err != nil {
 		logger.LogMultiline("[bdinfo][error] ", err.Error())
@@ -164,7 +166,7 @@ func runBDInfo(ctx context.Context, path, mode string, logger *infoLogger) (stri
 	}
 
 	output := result.Output
-	if shouldExtractBDInfoCode(mode) {
+	if quick {
 		logger.Logf("[bdinfo] 输出模式: 精简报告")
 		output = bdinfo.ExtractCodeBlock(output)
 	} else {
