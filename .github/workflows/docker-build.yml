@@ -1,6 +1,7 @@
 name: Docker Build and Publish Multi-Arch
 
 on:
+  workflow_dispatch:
   push:
     tags: [ 'v*.*.*' ]
 
@@ -48,6 +49,7 @@ jobs:
             latest=auto
           tags: |
             type=ref,event=tag
+            type=raw,value=latest,enable=${{ github.event_name == 'workflow_dispatch' }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
