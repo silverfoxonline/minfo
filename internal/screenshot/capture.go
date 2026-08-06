@@ -154,6 +154,7 @@ func (r *screenshotRunner) capturePGSPNGReencoded(coarseHMS string, fineSecond f
 func pngReencodeOutputArgs() []string {
 	return []string{
 		"-c:v", "png",
+		"-pix_fmt", "rgb24",
 		"-compression_level", defaultPNGCompressionLevel,
 	}
 }
