@@ -579,10 +579,13 @@ func TestNormalizeMediaInfoAspectRatioMapsCommonFullscreenValue(t *testing.T) {
 	}
 }
 
-func TestPNGReencodeOutputArgsUsesDefaultCompressionLevel(t *testing.T) {
+func TestPNGReencodeOutputArgsUsesRGB24AndDefaultCompressionLevel(t *testing.T) {
 	args := pngReencodeOutputArgs()
 	joined := strings.Join(args, " ")
 
+	if !strings.Contains(joined, "-pix_fmt rgb24") {
+		t.Fatalf("expected RGB24 PNG output in args, got %q", joined)
+	}
 	if !strings.Contains(joined, "-compression_level 3") {
 		t.Fatalf("expected PNG compression level 3 in output args, got %q", joined)
 	}
