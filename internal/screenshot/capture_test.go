@@ -551,6 +551,13 @@ func TestBuildDisplayAspectFilterForMetadataKeepsSquarePixelVideo(t *testing.T) 
 	}
 }
 
+func TestBuildDisplayAspectFilterForMetadataKeepsNearSquarePixelVideo(t *testing.T) {
+	filter := buildDisplayAspectFilterForMetadata(1920, 816, "959:960", "959:408")
+	if filter != "setsar=1" {
+		t.Fatalf("filter = %q, want setsar-only for near-square-pixel video", filter)
+	}
+}
+
 func TestBuildDisplayAspectFilterForMetadataSupportsMediaInfoFloatDAR(t *testing.T) {
 	filter := buildDisplayAspectFilterForMetadata(720, 480, "", "1.778")
 	if filter != "scale='trunc(ih*16/9/2)*2:ih',setsar=1" {
@@ -562,6 +569,13 @@ func TestDetectDisplayDimensionsForMetadataUsesDAR(t *testing.T) {
 	width, height := detectDisplayDimensionsForMetadata(720, 480, "8:9", "16:9")
 	if width != 852 || height != 480 {
 		t.Fatalf("detectDisplayDimensionsForMetadata() = %dx%d, want 852x480", width, height)
+	}
+}
+
+func TestDetectDisplayDimensionsForMetadataKeepsNearSquarePixelDimensions(t *testing.T) {
+	width, height := detectDisplayDimensionsForMetadata(1920, 816, "959:960", "959:408")
+	if width != 1920 || height != 816 {
+		t.Fatalf("detectDisplayDimensionsForMetadata() = %dx%d, want 1920x816", width, height)
 	}
 }
 

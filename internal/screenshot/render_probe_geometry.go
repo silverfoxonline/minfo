@@ -12,6 +12,8 @@ import (
 	"minfo/internal/system"
 )
 
+const nearSquareSARTolerance = 0.005
+
 // buildDisplayAspectFilter 会构建显示参数显示比例过滤器，为后续流程准备好可直接使用的结果。
 func buildDisplayAspectFilter() string {
 	// DVD/VOB and other anamorphic sources often use non-square pixels.
@@ -111,7 +113,7 @@ func buildDisplayAspectFilterForMetadata(width, height int, sar, dar string) str
 	}
 
 	if sarNum, sarDen, ok := parseAspectRatio(sar); ok {
-		if sarNum == sarDen {
+		if isNearSquareSAR(sarNum, sarDen) {
 			return "setsar=1"
 		}
 	}
@@ -139,13 +141,21 @@ func detectDisplayDimensionsForMetadata(width, height int, sar, dar string) (int
 	}
 
 	if sarNum, sarDen, ok := parseAspectRatio(sar); ok {
-		if sarNum == sarDen {
+		if isNearSquareSAR(sarNum, sarDen) {
 			return width, height
 		}
 		return evenFloorDimension(float64(width) * float64(sarNum) / float64(sarDen)), height
 	}
 
 	return width, height
+}
+
+// isNearSquareSAR treats tiny encoder or muxer rounding differences as square pixels.
+func isNearSquareSAR(num, den int) bool {
+	if num <= 0 || den <= 0 {
+		return false
+	}
+	return math.Abs(float64(num)/float64(den)-1) <= nearSquareSARTolerance
 }
 
 // evenFloorDimension 会把尺寸向下规整为正偶数值。
