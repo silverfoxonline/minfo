@@ -152,7 +152,7 @@ export function buildBBCodeText(linkItems) {
 export function buildThumbnailBBCodeText(linkItems) {
     return normalizeOutputLinks(linkItems)
         .filter((item) => item.viewerURL !== "" && item.thumbnailURL !== "")
-        .map((item) => `[url=${item.viewerURL}][img=350]${item.thumbnailURL}[/img][/url]`)
+        .map((item) => `[url=${item.viewerURL}][img width=350]${item.thumbnailURL}[/img][/url]`)
         .join("\n")
         .trim();
 }
