@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 
 	screenshotruntime "minfo/internal/screenshot/runtime"
 	screenshottimestamps "minfo/internal/screenshot/timestamps"
@@ -216,6 +217,9 @@ func (r *screenshotRunner) primaryOutputArgs() []string {
 
 // splitCaptureTimeline 会把绝对截图时间拆成粗定位、细定位和 ffmpeg 用的 HMS 文本。
 func (r *screenshotRunner) splitCaptureTimeline(aligned float64, coarseBack int) (int, float64, string) {
+	if strings.EqualFold(filepath.Ext(r.sourcePath), ".mpls") {
+		return 0, aligned, screenshottimestamps.FormatTimestamp(0)
+	}
 	if coarseBack < 0 {
 		coarseBack = 0
 	}

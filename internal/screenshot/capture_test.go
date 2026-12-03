@@ -12,6 +12,14 @@ import (
 	screenshotruntime "minfo/internal/screenshot/runtime"
 )
 
+func TestPlaylistCaptureUsesOutputSideSeek(t *testing.T) {
+	runner := &screenshotRunner{sourcePath: "/media/film/BDMV/PLAYLIST/00000.mpls"}
+	coarse, fine, timestamp := runner.splitCaptureTimeline(45, 1)
+	if coarse != 0 || fine != 45 || timestamp != "00:00:00" {
+		t.Fatalf("got %d, %v, %q; want zero input seek and 45-second output seek", coarse, fine, timestamp)
+	}
+}
+
 // TestBuildTextSubtitleFilterForInternalTextSubtitle 验证内封文字字幕过滤器会保持与 shell 一致的 si 写法。
 func TestBuildTextSubtitleFilterForInternalTextSubtitle(t *testing.T) {
 	runner := &screenshotRunner{

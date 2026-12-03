@@ -83,7 +83,7 @@ func ListBlurayPlaylistsRanked(root, clip string) []string {
 		}
 
 		path := filepath.Join(playlistDir, entry.Name())
-		clipIDs := extractMPLSClipIDs(path)
+		clipIDs := PlaylistClipIDs(path)
 		if len(clipIDs) == 0 {
 			continue
 		}
@@ -136,7 +136,8 @@ func ListBlurayPlaylistsRanked(root, clip string) []string {
 	return playlists
 }
 
-func extractMPLSClipIDs(path string) []string {
+// PlaylistClipIDs returns clip identifiers in their order in the playlist.
+func PlaylistClipIDs(path string) []string {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil

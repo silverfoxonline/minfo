@@ -59,6 +59,7 @@ func RunCommandInDirLive(ctx context.Context, dir, bin string, onLine OutputLine
 
 // runCommand 在指定目录启动命令，并完整收集 stdout 和 stderr。
 func runCommand(ctx context.Context, dir, bin string, args ...string) (string, string, error) {
+	args = blurayPlaylistArgs(bin, args)
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Env = commandEnv(ctx, bin)
@@ -106,6 +107,7 @@ func runCommand(ctx context.Context, dir, bin string, args ...string) (string, s
 
 // runCommandLive 在命令运行过程中按行转发输出，同时保留完整 stdout 和 stderr。
 func runCommandLive(ctx context.Context, dir, bin string, onLine OutputLineHandler, args ...string) (string, string, error) {
+	args = blurayPlaylistArgs(bin, args)
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Env = commandEnv(ctx, bin)

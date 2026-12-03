@@ -19,6 +19,21 @@ import (
 
 // PrepareBlurayProbeContext 预先推导蓝光根目录、playlist 和 clip，供后续 bdsub 或 ffprobe 探测复用。
 func (r *Runner) PrepareBlurayProbeContext() {
+	if strings.EqualFold(filepath.Ext(r.SourcePath), ".mpls") && strings.EqualFold(filepath.Base(filepath.Dir(r.SourcePath)), "PLAYLIST") {
+		bdmv := filepath.Dir(filepath.Dir(r.SourcePath))
+		if strings.EqualFold(filepath.Base(bdmv), "BDMV") {
+			clip := ""
+			if clips := source.PlaylistClipIDs(r.SourcePath); len(clips) > 0 {
+				clip = clips[0]
+			}
+			r.state().BlurayContext = screenshotruntime.BlurayProbeContext{
+				Root:     filepath.Dir(bdmv),
+				Playlist: strings.TrimSuffix(filepath.Base(r.SourcePath), filepath.Ext(r.SourcePath)),
+				Clip:     clip,
+			}
+			return
+		}
+	}
 	clip := strings.TrimSuffix(filepath.Base(r.SourcePath), filepath.Ext(r.SourcePath))
 	if len(clip) != 5 || !allDigits(clip) {
 		return
@@ -46,6 +61,9 @@ func (r *Runner) PrepareBlurayProbeContext() {
 }
 
 func (r *Runner) listBlurayPlaylistsRanked() []string {
+	if strings.EqualFold(filepath.Ext(r.SourcePath), ".mpls") {
+		return nil
+	}
 	state := r.state()
 	if state.BlurayContext.Root == "" || state.BlurayContext.Clip == "" {
 		return nil
